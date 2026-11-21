@@ -1,0 +1,21 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "emmylua",
+            "request": "launch",
+            "name": "EmmyLua",
+            "host": "localhost",
+            "port": 9966,
+            "sourcePaths": [
+                "${workspaceFolder}"
+            ],
+            "ext": [
+                ".lua",
+                ".lua.txt",
+                ".lua.bytes"
+            ],
+            "ideConnectDebugger": true
+        }
+    ]
+}
