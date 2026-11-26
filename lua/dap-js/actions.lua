@@ -1,13 +1,12 @@
 local M = {}
 
----@param xhr dapjs.XHRBreakpoint[]
 ---@param buf integer
----@param opts {offset: integer, xhr_enabled: boolean}
+---@param opts dapjs.InstrumentationState
 ---@return integer
-M.insert = function(xhr, buf, opts)
+M.insert = function(buf, opts)
     vim.ui.input({ prompt = "Break when URL contains: " }, function(input)
         if input then
-            local existing = vim.iter(xhr):map(
+            local existing = vim.iter(opts.xhr):map(
                 ---@param x dapjs.XHRBreakpoint
                 function(x)
                     return x.value
@@ -18,13 +17,13 @@ M.insert = function(xhr, buf, opts)
                 return
             end
 
-            xhr[#xhr + 1] = { value = input, enabled = true }
+            opts.xhr[#opts.xhr + 1] = { value = input, enabled = true }
 
             opts.offset = opts.offset + 1
 
-            require("dap-js.render").render_catalog(buf, xhr, opts.xhr_enabled)
+            require("dap-js.render").render_catalog(buf, opts.xhr, opts.xhr_enabled)
 
-            require("dap-js.control").update_breakpoints(xhr)
+            require("dap-js.control").update_breakpoints(opts.xhr)
         end
     end)
 
@@ -33,7 +32,7 @@ end
 
 ---@param line integer
 ---@param buf integer
----@param opts {offset: integer, xhr: dapjs.XHRBreakpoint[], xhr_enabled: boolean}
+---@param opts dapjs.InstrumentationState
 ---@return [integer, dapjs.XHRBreakpoint[], boolean]
 M.remove = function(line, buf, opts)
     if line == 1 or line > opts.offset then
@@ -66,7 +65,7 @@ end
 
 ---@param line integer
 ---@param buf integer
----@param opts {offset: integer, xhr: dapjs.XHRBreakpoint[], xhr_enabled: boolean}
+---@param opts dapjs.InstrumentationState
 ---@return  dapjs.XHRBreakpoint[]
 M.update = function(line, buf, opts)
     if line == 1 or line > opts.offset then
@@ -104,7 +103,7 @@ end
 
 ---@param line integer
 ---@param buf integer
----@param opts {offset: integer, xhr: dapjs.XHRBreakpoint[], xhr_enabled: boolean}
+---@param opts dapjs.InstrumentationState
 ---@return boolean
 M.toggle = function(line, buf, opts)
     if line == 1 then

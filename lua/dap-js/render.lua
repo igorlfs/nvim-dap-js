@@ -14,7 +14,7 @@ M.render_catalog = function(buf, xhr, xhr_enabled)
     ---@type {len: integer, enabled: boolean}[]
     local icon_highlights = {}
 
-    local insert_key = vim.g.dap_js.keymaps.insert
+    local insert_key = vim.g.dap_js.views.instrumentation.keymaps.insert
 
     local xhr_icon = xhr_enabled and icons.enabled or icons.disabled
 
