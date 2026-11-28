@@ -1,3 +1,7 @@
+---@class dapjs.XHRBreakpoint
+---@field value string
+---@field enabled boolean
+
 ---@class dapjs.InstrumentationState
 ---@field xhr dapjs.XHRBreakpoint[]
 ---@field xhr_enabled boolean

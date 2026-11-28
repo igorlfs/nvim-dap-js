@@ -1,3 +1,0 @@
----@class dapjs.XHRBreakpoint
----@field value string
----@field enabled boolean

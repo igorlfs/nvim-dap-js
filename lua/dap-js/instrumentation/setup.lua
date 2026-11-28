@@ -9,6 +9,7 @@ M.setup = function(config)
 
     local keymaps = require("dap-js.instrumentation.keymaps").keymaps
     local name = require("dap-js.instrumentation").name
+
     local shared = require("dap-js.shared.setup")
 
     shared.set_buf(buf, name, "dap-js-instrumentation", keymaps, config)
@@ -44,7 +45,7 @@ M.setup = function(config)
                 is_win_set_up = true
             end
 
-            require("dap-js.instrumentation.render").render_catalog(buf)
+            require("dap-js.instrumentation.render").render(buf)
         end,
     })
 end

@@ -41,7 +41,7 @@ M.insert = function(buf)
 
             update_breakpoints()
 
-            require("dap-js.instrumentation.render").render_catalog(buf)
+            require("dap-js.instrumentation.render").render(buf)
         end
     end)
 end
@@ -74,7 +74,7 @@ M.remove = function(line, buf)
 
     update_breakpoints()
 
-    require("dap-js.instrumentation.render").render_catalog(buf)
+    require("dap-js.instrumentation.render").render(buf)
 end
 
 ---@param line integer
@@ -108,7 +108,7 @@ M.update = function(line, buf)
 
             update_breakpoints()
 
-            require("dap-js.instrumentation.render").render_catalog(buf)
+            require("dap-js.instrumentation.render").render(buf)
         end
     end)
 end
@@ -162,7 +162,7 @@ M.toggle = function(line, buf)
 
     update_breakpoints()
 
-    require("dap-js.instrumentation.render").render_catalog(buf)
+    require("dap-js.instrumentation.render").render(buf)
 end
 
 return M

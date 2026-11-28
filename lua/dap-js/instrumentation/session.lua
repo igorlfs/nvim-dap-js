@@ -14,7 +14,8 @@ M.restore = function()
     local state = require("dap-js.instrumentation.state")
 
     local catalog = require("dap-js.instrumentation.resources").catalog
-    state.catalog = json.decode(vim.g.DapJSCatalog or catalog)
+    local decoded = json.decode(vim.g.DapJSCatalog or "null")
+    state.catalog = decoded ~= vim.NIL and decoded or catalog
 
     state.xhr = json.decode(vim.g.DapJSXHR or "{}")
 

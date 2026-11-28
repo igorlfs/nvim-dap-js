@@ -1,13 +1,10 @@
 local M = {}
 
-local ns = vim.api.nvim_create_namespace("dap-js")
-
 ---@param buf integer
-M.render_catalog = function(buf)
+M.render = function(buf)
+    local ns = require("dap-js.globals").NAMESPACE
     local state = require("dap-js.instrumentation.state")
     local icons = require("dap-js.config").config.icons
-
-    local util = require("dap-js.util")
 
     ---@type {len: integer, enabled: boolean}[]
     local icon_highlights = {}
@@ -48,7 +45,7 @@ M.render_catalog = function(buf)
         end
     end
 
-    util.set_lines(buf, 0, -1, false, content)
+    require("dap-js.util").set_lines(buf, 0, -1, false, content)
 
     for i, hl in ipairs(icon_highlights) do
         local hl_type = hl.enabled and "Enabled" or "Disabled"

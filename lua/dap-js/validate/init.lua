@@ -16,6 +16,7 @@ M.validate = function(config)
 
     util.validate("config.views", {
         instrumentation = { config.views.instrumentation, "table" },
+        excluded_callers = { config.views.excluded_callers, "table" },
     }, config.views)
 
     for view_name, view in pairs(config.views) do
@@ -32,7 +33,15 @@ M.validate = function(config)
         insert = { view_keymaps.insert, { "string", "table" } },
         remove = { view_keymaps.remove, { "string", "table" } },
         update = { view_keymaps.update, { "string", "table" } },
-    }, config.views.instrumentation.keymaps)
+    }, view_keymaps)
+
+    view_keymaps = config.views.excluded_callers.keymaps
+    util.validate("config.views.excluded_callers.keymaps", {
+        clear = { view_keymaps.clear, { "string", "table" } },
+        remove = { view_keymaps.remove, { "string", "table" } },
+        jump_to_caller = { view_keymaps.jump_to_caller, { "string", "table" } },
+        jump_to_target = { view_keymaps.jump_to_target, { "string", "table" } },
+    }, view_keymaps)
 end
 
 return M
