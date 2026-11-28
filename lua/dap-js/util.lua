@@ -14,15 +14,15 @@ M.set_lines = function(buf, start, end_, strict_indexing, replacement)
 end
 
 ---@generic T, K
----@param cb fun(line: integer, buf: integer, opts: T): K
----@param winnr integer
+---@param cb fun(line: integer, buf: integer): K
 ---@param buf integer
----@param opts T
 ---@return K
-M.at_cursor = function(cb, winnr, buf, opts)
-    local cursor_line = api.nvim_win_get_cursor(winnr)[1]
+M.at_cursor = function(cb, buf)
+    local win = api.nvim_get_current_win()
 
-    return cb(cursor_line, buf, opts)
+    local cursor_line = api.nvim_win_get_cursor(win)[1]
+
+    return cb(cursor_line, buf)
 end
 
 ---@param sessions table<number,dap.Session>
@@ -41,35 +41,17 @@ end
 
 M.fold_sessions = fold_sessions
 
-M.enabled_ids = function()
-    local catalog = require("dap-js.catalog")
+---@param buf_name string
+M.wipe_buf = function(buf_name)
+    for _, b in ipairs(api.nvim_list_bufs()) do
+        local name = api.nvim_buf_get_name(b)
 
-    ---@type string[]
-    local enabled_ids = {}
+        if name == buf_name then
+            api.nvim_buf_delete(b, { force = true })
 
-    for _, custom_bp in ipairs(catalog) do
-        for _, bp in ipairs(custom_bp.breakpoints) do
-            if bp.enabled then
-                enabled_ids[#enabled_ids + 1] = bp.id
-            end
+            break
         end
     end
-
-    return enabled_ids
-end
-
----@param xhr dapjs.XHRBreakpoint[]
-M.enabled_xhr = function(xhr)
-    ---@type string[]
-    local enabled_xhr = {}
-
-    for _, x in ipairs(xhr) do
-        if x.enabled then
-            enabled_xhr[#enabled_xhr + 1] = x.value
-        end
-    end
-
-    return enabled_xhr
 end
 
 return M

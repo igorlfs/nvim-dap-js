@@ -1,0 +1,38 @@
+local M = {}
+
+---@param config dapjs.ConfigStrict
+M.validate = function(config)
+    local util = require("dap-js.validate.util")
+
+    util.validate("config", {
+        icons = { config.icons, "table" },
+        views = { config.views, "table" },
+    }, config)
+
+    util.validate("config.icons", {
+        enabled = { config.icons.enabled, "string" },
+        disabled = { config.icons.disabled, "string" },
+    }, config.icons)
+
+    util.validate("config.views", {
+        instrumentation = { config.views.instrumentation, "table" },
+    }, config.views)
+
+    for view_name, view in pairs(config.views) do
+        util.validate("config.views." .. view_name, {
+            label = { view.label, { "string", "function" } },
+            trigger = { view.trigger, "string" },
+            keymaps = { view.keymaps, "table" },
+        }, view)
+    end
+
+    local view_keymaps = config.views.instrumentation.keymaps
+    util.validate("config.views.instrumentation.keymaps", {
+        toggle = { view_keymaps.toggle, { "string", "table" } },
+        insert = { view_keymaps.insert, { "string", "table" } },
+        remove = { view_keymaps.remove, { "string", "table" } },
+        update = { view_keymaps.update, { "string", "table" } },
+    }, config.views.instrumentation.keymaps)
+end
+
+return M

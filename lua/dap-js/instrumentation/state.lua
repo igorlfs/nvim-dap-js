@@ -1,0 +1,11 @@
+---@class dapjs.InstrumentationState
+---@field xhr dapjs.XHRBreakpoint[]
+---@field xhr_enabled boolean
+---@field catalog dapjs.CustomBreakpointGroup
+
+---@type dapjs.InstrumentationState
+return {
+    xhr_enabled = true,
+    xhr = {},
+    catalog = require("dap-js.instrumentation.resources").catalog,
+}

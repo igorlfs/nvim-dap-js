@@ -1,78 +1,52 @@
 local M = {}
 
-local api = vim.api
+---@param config dapjs.InstrumentationViewConfig
+M.setup = function(config)
+    local api = vim.api
 
----@param buf integer
----@param opts dapjs.InstrumentationState
-M.setup_buf = function(buf, opts)
-    local instrumentation = require("dap-js.instrumentation")
+    -- TODO what if someone deletes the buffer?
+    local buf = api.nvim_create_buf(false, false)
 
-    api.nvim_buf_set_name(buf, instrumentation.name)
+    local keymaps = require("dap-js.instrumentation.keymaps").keymaps
+    local name = require("dap-js.instrumentation").name
+    local shared = require("dap-js.shared.setup")
 
-    M.setup_buf_options(buf)
-    M.setup_buf_keymaps(buf, opts)
+    shared.set_buf(buf, name, "dap-js-instrumentation", keymaps, config)
 
-    require("dap-view").set_base_keymaps(buf)
-
-    M.setup_listeners(opts.xhr)
-end
-
----@param win integer
-M.setup_win_options = function(win)
-    local w = vim.wo[win][0]
-    w.scrolloff = 99
-    w.wrap = false
-    w.number = false
-    w.relativenumber = false
-    w.cursorlineopt = "line"
-    w.cursorline = true
-    w.statuscolumn = ""
-    w.foldcolumn = "0"
-    w.winfixbuf = true
-end
-
----@param buf integer
-M.setup_buf_options = function(buf)
-    local b = vim.bo[buf]
-    b.buftype = "nofile"
-    b.swapfile = false
-    b.modifiable = false
-    b.filetype = "dap-js-instrumentation"
-end
-
----@param buf integer
----@param opts dapjs.InstrumentationState
-M.setup_buf_keymaps = function(buf, opts)
-    local actions = require("dap-js.instrumentation.keymaps")
-
-    for _, view in pairs(vim.g.dap_js.views) do
-        for k, keys in pairs(view.keymaps) do
-            local action = actions[k]
-
-            if type(keys) == "string" then
-                keys = { keys }
-            end
-
-            for _, lhs in ipairs(keys) do
-                vim.keymap.set("n", lhs, function()
-                    action.fun(buf, opts)
-                end, { nowait = true, desc = action.desc, buf = buf })
-            end
-        end
-    end
-end
-
----@param xhr dapjs.XHRBreakpoint[]
-M.setup_listeners = function(xhr)
-    local dap = require("dap")
-
-    local util = require("dap-js.util")
-
-    dap.listeners.on_session["dap-js"] = function(_, new)
+    require("dap").listeners.on_session[require("dap-js.globals").PLUGIN_ID] = function(_, new)
         if new and new.config.type == "pwa-chrome" and new.initialized then
-            new:request("setCustomBreakpoints", { ids = util.enabled_ids(), xhr = util.enabled_xhr(xhr) })
+            coroutine.wrap(function()
+                local util = require("dap-js.instrumentation.util")
+
+                local err, _ =
+                    new:request("setCustomBreakpoints", { ids = util.enabled_ids(), xhr = util.enabled_xhr() })
+                if err then
+                    vim.notify(string.format("Error setting custom breakpoints: %s", tostring(err)))
+                end
+            end)()
         end
     end
+
+    local is_win_set_up = false
+
+    require("dap-view").register_view("instrumentation", {
+        keymap = config.trigger,
+        label = config.label,
+        cond = function(session)
+            return session and session.config.type == "pwa-chrome"
+        end,
+        buffer = function()
+            return buf
+        end,
+        action = function()
+            if not is_win_set_up then
+                shared.set_win_options(api.nvim_get_current_win())
+                is_win_set_up = true
+            end
+
+            require("dap-js.instrumentation.render").render_catalog(buf)
+        end,
+    })
 end
 
 return M

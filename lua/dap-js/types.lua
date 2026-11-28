@@ -1,4 +1,3 @@
----@generic T
 ---@class dapjs.KeymapFun
----@field fun (fun(buf: integer, opts: T): nil)
+---@field fun (fun(buf: integer): nil)
 ---@field desc string

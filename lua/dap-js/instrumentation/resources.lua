@@ -1,3 +1,5 @@
+local M = {}
+
 ---@class dapjs.CustomBreakpoint
 ---@field id string
 ---@field title string
@@ -9,7 +11,7 @@
 ---@field breakpoints dapjs.CustomBreakpoint[]
 
 ---@type dapjs.CustomBreakpointGroup[]
-return {
+M.catalog = {
     {
         name = "Ad Auction Worklet",
         enabled = false,
@@ -314,3 +316,5 @@ return {
         },
     },
 }
+
+return M
