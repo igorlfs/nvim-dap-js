@@ -20,23 +20,10 @@ end
 
 ---@param caller dapview.Caller
 local jump_to_buf_from_caller = function(caller)
-    local fn = vim.fn
-    local api = vim.api
-    local uri = vim.uri
-
     local src_name = caller.source.name
 
     if src_name then
-        local buf = uri.to_buf(uri.from_fname(src_name))
-
-        -- TODO this could be more "switchbuf"y
-        local win = fn.win_getid(fn.winnr("#"))
-
-        if win and not vim.wo[win].winfixbuf then
-            api.nvim_win_set_buf(win, buf)
-            api.nvim_win_set_cursor(win, { caller.line, caller.column - 1 })
-            api.nvim_set_current_win(win)
-        end
+        require("dap-view.views.util").jump_to_location(src_name, caller.line, caller.column)
     else
         vim.notify("No source found")
     end
