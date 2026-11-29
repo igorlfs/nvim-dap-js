@@ -19,5 +19,7 @@ api.nvim_create_autocmd("SessionLoadPost", {
     callback = function()
         require("dap-js.instrumentation.session").restore()
         require("dap-js.instrumentation.session").cleanup()
+
+        require("dap-js.util").wipe_buf(require("dap-js.excluded-callers").name)
     end,
 })
