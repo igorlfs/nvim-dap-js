@@ -4,15 +4,14 @@ local M = {}
 M.setup = function(config)
     local api = vim.api
 
-    -- TODO what if someone deletes the buffer?
     local buf = api.nvim_create_buf(false, false)
 
     local keymaps = require("dap-js.instrumentation.keymaps").keymaps
-    local name = require("dap-js.instrumentation").name
+    local intrums = require("dap-js.instrumentation")
 
     local shared = require("dap-js.shared.setup")
 
-    shared.set_buf(buf, name, "dap-js-instrumentation", keymaps, config)
+    shared.set_buf(buf, intrums.name, intrums.ft, keymaps, config)
 
     require("dap").listeners.on_session[require("dap-js.globals").PLUGIN_ID] = function(_, new)
         if new and new.config.type == "pwa-chrome" and new.initialized then
@@ -37,15 +36,32 @@ M.setup = function(config)
             return session and session.config.type == "pwa-chrome"
         end,
         buffer = function()
+            if not api.nvim_buf_is_valid(buf) then
+                buf = api.nvim_create_buf(false, false)
+                shared.set_buf(buf, intrums.name, intrums.ft, keymaps, config)
+                is_win_set_up = false
+            end
+
             return buf
         end,
         action = function()
             if not is_win_set_up then
-                shared.set_win_options(api.nvim_get_current_win())
+                shared.find_wins_and_set_win_options(buf)
                 is_win_set_up = true
             end
 
             require("dap-js.instrumentation.render").render(buf)
+        end,
+    })
+
+    api.nvim_create_autocmd("BufUnload", {
+        pattern = intrums.name,
+        callback = function()
+            vim.schedule(function()
+                if api.nvim_buf_is_valid(buf) then
+                    api.nvim_buf_delete(buf, { force = true })
+                end
+            end)
         end,
     })
 end

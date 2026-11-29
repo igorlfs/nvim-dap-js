@@ -54,4 +54,17 @@ M.wipe_buf = function(buf_name)
     end
 end
 
+---@param buf integer
+---@return integer[]
+M.find_wins_by_buf = function(buf)
+    local wins = {}
+    for _, w in ipairs(api.nvim_list_wins()) do
+        local b = api.nvim_win_get_buf(w)
+        if b == buf then
+            wins[#wins + 1] = w
+        end
+    end
+    return wins
+end
+
 return M

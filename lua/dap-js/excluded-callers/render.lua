@@ -56,11 +56,11 @@ M.render = function(buf)
     for i, highlight in ipairs(highlights) do
         local caller_hl, target_hl = unpack(highlight)
 
-        hl.range(0, ns, "NvimDapViewFileName", { i - 1, caller_hl[1] }, { i - 1, caller_hl[2] })
-        hl.range(0, ns, "NvimDapViewLineNumber", { i - 1, caller_hl[2] + 1 }, { i - 1, caller_hl[3] })
+        hl.range(buf, ns, "NvimDapViewFileName", { i - 1, caller_hl[1] }, { i - 1, caller_hl[2] })
+        hl.range(buf, ns, "NvimDapViewLineNumber", { i - 1, caller_hl[2] + 1 }, { i - 1, caller_hl[3] })
 
-        hl.range(0, ns, "NvimDapViewFileName", { i - 1, target_hl[1] }, { i - 1, target_hl[2] })
-        hl.range(0, ns, "NvimDapViewLineNumber", { i - 1, target_hl[2] + 1 }, { i - 1, target_hl[3] })
+        hl.range(buf, ns, "NvimDapViewFileName", { i - 1, target_hl[1] }, { i - 1, target_hl[2] })
+        hl.range(buf, ns, "NvimDapViewLineNumber", { i - 1, target_hl[2] + 1 }, { i - 1, target_hl[3] })
     end
 end
 

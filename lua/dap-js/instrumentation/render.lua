@@ -50,7 +50,7 @@ M.render = function(buf)
     for i, hl in ipairs(icon_highlights) do
         local hl_type = hl.enabled and "Enabled" or "Disabled"
 
-        vim.hl.range(0, ns, "NvimDapViewExceptionFilter" .. hl_type, { i - 1, 0 }, { i - 1, hl.len })
+        vim.hl.range(buf, ns, "NvimDapViewExceptionFilter" .. hl_type, { i - 1, 0 }, { i - 1, hl.len })
     end
 end
 

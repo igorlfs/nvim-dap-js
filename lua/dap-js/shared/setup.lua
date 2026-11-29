@@ -46,7 +46,7 @@ M.set_buf = function(buf, name, ft, keymaps, config)
 end
 
 ---@param win integer
-M.set_win_options = function(win)
+local set_win_options = function(win)
     local w = vim.wo[win][0]
     w.wrap = false
     w.number = false
@@ -56,6 +56,14 @@ M.set_win_options = function(win)
     w.statuscolumn = ""
     w.foldcolumn = "0"
     w.winfixbuf = true
+end
+
+---@param buf integer
+M.find_wins_and_set_win_options = function(buf)
+    local wins = require("dap-js.util").find_wins_by_buf(buf)
+    for _, w in ipairs(wins) do
+        set_win_options(w)
+    end
 end
 
 return M
