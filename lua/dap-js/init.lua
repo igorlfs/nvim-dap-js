@@ -12,7 +12,6 @@ end
 api.nvim_create_autocmd("SessionWritePre", {
     callback = function()
         require("dap-js.instrumentation.session").save()
-        -- TODO restoring the excluded callers might be overkill? Should be done on nvd if requested
     end,
 })
 
