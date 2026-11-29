@@ -1,6 +1,6 @@
 local M = {}
 
----@param config dapjs.ExcludedCallerViewConfig
+---@param config dapjs.ExcludedCallersViewConfig
 M.setup = function(config)
     local api = vim.api
 

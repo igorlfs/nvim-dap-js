@@ -10,9 +10,9 @@ local M = {}
 ---@field remove dapjs.KeymapConfig
 ---@field update dapjs.KeymapConfig
 
----@alias dapjs.ExludedCallersActions "clear" | "remove" | "jump_to_caller" | "jump_to_target"
+---@alias dapjs.ExcludedCallersActions "clear" | "remove" | "jump_to_caller" | "jump_to_target"
 
----@class dapjs.ExludedCallersKeymapsConfig
+---@class dapjs.ExcludedCallersKeymapsConfig
 ---@field clear dapjs.KeymapConfig
 ---@field remove dapjs.KeymapConfig
 ---@field jump_to_caller dapjs.KeymapConfig
@@ -26,13 +26,13 @@ local M = {}
 
 ---@alias dapjs.InstrumentationViewConfig dapjs.ViewConfig<dapjs.InstrumentationKeymapsConfig>
 
----@alias dapjs.ExcludedCallerViewConfig dapjs.ViewConfig<dapjs.ExludedCallersKeymapsConfig>
+---@alias dapjs.ExcludedCallersViewConfig dapjs.ViewConfig<dapjs.ExcludedCallersKeymapsConfig>
 
 ---@alias dapjs.Views "instrumentation" | "excluded-callers"
 
 ---@class dapjs.ViewsConfig
 ---@field instrumentation dapjs.InstrumentationViewConfig
----@field excluded_callers dapjs.ExcludedCallerViewConfig
+---@field excluded_callers dapjs.ExcludedCallersViewConfig
 
 ---@class dapjs.IconConfig
 ---@field disabled string
@@ -72,7 +72,6 @@ local default_config = {
     },
 }
 
---TODO add a partial type for the config
 ---@type dapjs.ConfigStrict
 M.config = vim.tbl_deep_extend("force", default_config, vim.g.dap_js or {})
 

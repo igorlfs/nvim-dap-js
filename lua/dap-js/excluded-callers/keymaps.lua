@@ -1,6 +1,6 @@
 local M = {}
 
----@type table<dapjs.ExludedCallersActions, dapjs.KeymapFun>
+---@type table<dapjs.ExcludedCallersActions, dapjs.KeymapFun>
 M.keymaps = {
     clear = {
         fun = function()
