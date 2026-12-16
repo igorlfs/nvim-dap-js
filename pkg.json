@@ -1,0 +1,15 @@
+{
+    "name": "nvim-dap-js",
+    "description": "Advanced vscode-js-debug features in neovim",
+    "engines": {
+        "nvim": ">=0.13.0"
+    },
+    "dependencies": [
+        {
+            "src": "https://codeberg.org/mfussenegger/nvim-dap"
+        },
+        {
+            "src": "https://github.com/igorlfs/nvim-dap-view"
+        }
+    ]
+}
