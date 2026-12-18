@@ -55,3 +55,83 @@ require"dap".step_into({ askForTargets = true })
 - [ ] Debug Node.js processes in the terminal
 - [ ] Experimental Network View
 - [ ] Profiling Support
+
+## Config
+
+Defaults (no need to copy-paste):
+
+```lua
+local default_config = {
+    views = {
+        instrumentation = {
+            label = "Instrumentation",
+            trigger = "I",
+            keymaps = {
+                toggle = "<CR>",
+                insert = "i",
+                remove = "d",
+                update = "u",
+            },
+        },
+        excluded_callers = {
+            label = "Excluded Callers",
+            trigger = "X",
+            keymaps = {
+                clear = "x",
+                remove = "d",
+                jump_to_caller = "o",
+                jump_to_target = "i",
+            },
+        },
+    },
+    icons = {
+        enabled = "",
+        disabled = "",
+    },
+}
+```
+
+Override the necessary fields using `vim.g.dap_js`:
+
+```lua
+---@type dapjs.Config
+vim.g.dap_js = {
+    icons = {
+        disabled = "😉️"
+    }
+}
+```
+
+LSP autocompletion for the fields should work with LuaLS if your types are set up correctly. EmmyLuaLS is not supported.
+
+To enable the views inside `nvim-dap-view`:
+
+```lua
+require("dap-view").setup({
+    winbar = {
+        sections = {
+            -- ...
+            "instrumentation",
+            -- or
+            "xcallers",
+            -- ...
+        },
+    },
+})
+```
+
+The instrumentation view only shows up when debugging with the chrome adapter. Similarly, the excluded callers view only shows up when there's at least a single exluded caller active.
+
+## Filetypes
+
+Each custom view has its own filetype:
+
+- Instrumentation: `nvim-js-instrumentation`
+- Excluded callers: `nvim-js-xcallers`
+
+## Sessions
+
+If ['sessionoptions'](https://neovim.io/doc/user/options/#'sessionoptions') includes `global`, the following data is restored:
+
+- The list of enabled instrumentation breakpoints
+- XHR breakpoints
