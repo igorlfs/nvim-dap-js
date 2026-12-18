@@ -7,7 +7,11 @@ local update_excluded_callers = function()
         local sessions = require("dap").sessions()
 
         for _, session in pairs(require("dap-js.util").fold_sessions(sessions, {})) do
-            if vim.tbl_contains({ "pwa-node", "pwa-chrome" }, session.config.type) and session.initialized then
+            if
+                vim.tbl_contains({ "pwa-node", "pwa-chrome" }, session.config.type)
+                and session.initialized
+                and not session.term_buf
+            then
                 local err, _ = session:request("setExcludedCallers", { callers = callers })
 
                 if err then
