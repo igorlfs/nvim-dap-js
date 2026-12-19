@@ -50,7 +50,7 @@ require"dap".step_into({ askForTargets = true })
 <img width="879" height="675" alt="instrumentation breakpoints view" src="https://github.com/user-attachments/assets/c8456e05-a970-4674-a78e-19db4c7678a5" />
 
 - [x] Pretty-print minified sources
-    - Call `:DapJSPrettySource` from a JS/TS file to open the prettified source for the **current frame**
+    - Call `:DapJSPrettySource` from a JS/TS file to open its prettified source
 
 ## TODO
 
@@ -123,13 +123,6 @@ require("dap-view").setup({
 ```
 
 The instrumentation view only shows up when debugging with the chrome adapter. Similarly, the excluded callers view only shows up when there's at least a single exluded caller active.
-
-## Filetypes
-
-Each custom view has its own filetype:
-
-- Instrumentation: `nvim-js-instrumentation`
-- Excluded callers: `nvim-js-xcallers`
 
 ## Sessions
 

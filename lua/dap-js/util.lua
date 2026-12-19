@@ -67,4 +67,18 @@ M.find_wins_by_buf = function(buf)
     return wins
 end
 
+---@param win? integer
+---@param buf integer
+M.switch_win = function(win, buf)
+    if win == nil then
+        api.nvim_open_tabpage(buf, true, {})
+    else
+        api.nvim_win_call(win, function()
+            api.nvim_set_current_buf(buf)
+        end)
+
+        api.nvim_set_current_win(win)
+    end
+end
+
 return M
