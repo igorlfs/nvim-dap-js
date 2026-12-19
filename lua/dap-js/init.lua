@@ -23,3 +23,16 @@ api.nvim_create_autocmd("SessionLoadPost", {
         require("dap-js.util").wipe_buf(require("dap-js.excluded-callers").name)
     end,
 })
+
+api.nvim_create_autocmd("FileType", {
+    pattern = { "javascript", "typescript" },
+    callback = function(args)
+        local fname = vim.fn.fnamemodify(args.file, ":.")
+
+        if not string.match(fname, "%-pretty%.js") then
+            api.nvim_buf_create_user_command(args.buf, "DapJSPrettySource", function()
+                require("dap-js.cmds").pretty_source()
+            end)
+        end
+    end,
+})

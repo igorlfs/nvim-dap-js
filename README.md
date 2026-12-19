@@ -49,10 +49,12 @@ require"dap".step_into({ askForTargets = true })
 
 <img width="879" height="675" alt="instrumentation breakpoints view" src="https://github.com/user-attachments/assets/c8456e05-a970-4674-a78e-19db4c7678a5" />
 
+- [x] Pretty-print minified sources
+    - Call `:DapJSPrettySource` from a JS/TS file to open the prettified source for the **current frame**
+
 ## TODO
 
-- [ ] **Pretty-print minified sources**
-- [ ] Debug Node.js processes in the terminal
+- [ ] **Debug Node.js processes in the terminal**
 - [ ] Experimental Network View
 - [ ] Profiling Support
 
