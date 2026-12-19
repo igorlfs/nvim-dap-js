@@ -18,8 +18,10 @@ M.setup = function(config)
             coroutine.wrap(function()
                 local util = require("dap-js.instrumentation.util")
 
-                local err, _ =
-                    new:request("setCustomBreakpoints", { ids = util.enabled_ids(), xhr = util.enabled_xhr() })
+                local err, _ = new:request(
+                    "setCustomBreakpoints",
+                    { ids = util.enabled_ids(), xhr = util.enabled_xhr() }
+                )
                 if err then
                     vim.notify(string.format("Error setting custom breakpoints: %s", tostring(err)))
                 end

@@ -42,9 +42,21 @@ M.catalog = {
         name = "Animation",
         enabled = false,
         breakpoints = {
-            { id = "instrumentation:requestAnimationFrame", title = "Request Animation Frame", enabled = false },
-            { id = "instrumentation:cancelAnimationFrame", title = "Cancel Animation Frame", enabled = false },
-            { id = "instrumentation:requestAnimationFrame.callback", title = "Animation Frame Fired", enabled = false },
+            {
+                id = "instrumentation:requestAnimationFrame",
+                title = "Request Animation Frame",
+                enabled = false,
+            },
+            {
+                id = "instrumentation:cancelAnimationFrame",
+                title = "Cancel Animation Frame",
+                enabled = false,
+            },
+            {
+                id = "instrumentation:requestAnimationFrame.callback",
+                title = "Animation Frame Fired",
+                enabled = false,
+            },
         },
     },
     {
@@ -111,9 +123,17 @@ M.catalog = {
             { id = "listener:DOMAttrModified", title = "DOMAttrModified", enabled = false },
             { id = "listener:DOMCharacterDataModified", title = "DOMCharacterDataModified", enabled = false },
             { id = "listener:DOMNodeInserted", title = "DOMNodeInserted", enabled = false },
-            { id = "listener:DOMNodeInsertedIntoDocument", title = "DOMNodeInsertedIntoDocument", enabled = false },
+            {
+                id = "listener:DOMNodeInsertedIntoDocument",
+                title = "DOMNodeInsertedIntoDocument",
+                enabled = false,
+            },
             { id = "listener:DOMNodeRemoved", title = "DOMNodeRemoved", enabled = false },
-            { id = "listener:DOMNodeRemovedFromDocument", title = "DOMNodeRemovedFromDocument", enabled = false },
+            {
+                id = "listener:DOMNodeRemovedFromDocument",
+                title = "DOMNodeRemovedFromDocument",
+                enabled = false,
+            },
             { id = "listener:DOMSubtreeModified", title = "DOMSubtreeModified", enabled = false },
             { id = "listener:DOMContentLoaded", title = "DOMContentLoaded", enabled = false },
         },
@@ -135,7 +155,11 @@ M.catalog = {
         name = "Geolocation",
         enabled = false,
         breakpoints = {
-            { id = "instrumentation:Geolocation.getCurrentPosition", title = "getCurrentPosition", enabled = false },
+            {
+                id = "instrumentation:Geolocation.getCurrentPosition",
+                title = "getCurrentPosition",
+                enabled = false,
+            },
             { id = "instrumentation:Geolocation.watchPosition", title = "watchPosition", enabled = false },
         },
     },
@@ -228,7 +252,11 @@ M.catalog = {
         name = "Notification",
         enabled = false,
         breakpoints = {
-            { id = "instrumentation:Notification.requestPermission", title = "requestPermission", enabled = false },
+            {
+                id = "instrumentation:Notification.requestPermission",
+                title = "requestPermission",
+                enabled = false,
+            },
         },
     },
     {
@@ -260,7 +288,11 @@ M.catalog = {
         name = "Script",
         enabled = false,
         breakpoints = {
-            { id = "instrumentation:scriptFirstStatement", title = "Script First Statement", enabled = false },
+            {
+                id = "instrumentation:scriptFirstStatement",
+                title = "Script First Statement",
+                enabled = false,
+            },
             {
                 id = "instrumentation:scriptBlockedByCSP",
                 title = "Script Blocked by Content Security Policy",
