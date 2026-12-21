@@ -20,6 +20,8 @@ M.pretty_source = function(fname)
 
     if vim.startswith(fname, "dap-src://") then
         local session_id, source_ref = fname:match("dap%-src://(%d+)/(%d+)/.*")
+        session_id = tonumber(session_id)
+        source_ref = tonumber(source_ref)
 
         local session = vim.tbl_filter(function(session) return session.id == session_id end, all_sessions)
 
