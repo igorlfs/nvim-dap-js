@@ -1,7 +1,5 @@
-local M = {}
-
 ---@type table<dapjs.ExcludedCallersActions, dapjs.KeymapFun>
-M.keymaps = {
+return {
     clear = {
         fun = function()
             require("dap-js.excluded-callers.actions").clear()
@@ -27,5 +25,3 @@ M.keymaps = {
         desc = "jump to target",
     },
 }
-
-return M

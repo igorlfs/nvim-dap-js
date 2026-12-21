@@ -1,7 +1,5 @@
-local M = {}
-
 ---@type table<dapjs.InstrumentationActions, dapjs.KeymapFun>
-M.keymaps = {
+return {
     toggle = {
         fun = function(buf)
             require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").toggle, buf)
@@ -27,5 +25,3 @@ M.keymaps = {
         desc = "update XHR breakpoint",
     },
 }
-
-return M
