@@ -18,6 +18,11 @@ local M = {}
 ---@field jump_to_caller dapjs.KeymapConfig
 ---@field jump_to_target dapjs.KeymapConfig
 
+---@alias dapjs.NetworkActions "clear"
+
+---@class dapjs.NetworkKeymapsConfig
+---@field clear dapjs.KeymapConfig
+
 ---@generic T : table<string,dapjs.KeymapConfig>
 ---@class dapjs.ViewConfig
 ---@field label string|fun(width: integer, current: string): string
@@ -28,15 +33,20 @@ local M = {}
 
 ---@alias dapjs.ExcludedCallersViewConfig dapjs.ViewConfig<dapjs.ExcludedCallersKeymapsConfig>
 
----@alias dapjs.Views "instrumentation" | "excluded-callers"
+---@alias dapjs.NetworkViewConfig dapjs.ViewConfig<dapjs.NetworkKeymapsConfig>
+
+---@alias dapjs.Views "instrumentation" | "excluded-callers" | "network"
 
 ---@class dapjs.ViewsConfig
 ---@field instrumentation dapjs.InstrumentationViewConfig
 ---@field excluded_callers dapjs.ExcludedCallersViewConfig
+---@field network dapjs.NetworkViewConfig
 
 ---@class dapjs.IconConfig
 ---@field disabled string
 ---@field enabled string
+---@field pending string
+---@field finished string
 
 ---@class dapjs.ConfigStrict
 ---@field icons dapjs.IconConfig
@@ -65,10 +75,19 @@ local default_config = {
                 jump_to_target = "i",
             },
         },
+        network = {
+            label = "Network",
+            trigger = "S",
+            keymaps = {
+                clear = "x",
+            },
+        },
     },
     icons = {
         enabled = "",
         disabled = "",
+        pending = " ",
+        finished = " ",
     },
 }
 

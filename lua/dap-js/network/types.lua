@@ -1,0 +1,35 @@
+---@alias dapjs.NetworkEvent dapjs.RequestWillBeSentEvent|dapjs.ResponseReceivedEvent|dapjs.LoadingFinishedEvent
+
+---@class dapjs.NetworkEventData
+---@field requestId string
+---@field timestamp number
+
+---@alias dapjs.Method "GET"|"POST"|"PUT"|"PATCH"|"HEAD"|"DELETE"|"OPTIONS"
+
+---@class dapjs.RequestData
+---@field method dapjs.Method
+---@field url string
+
+---@class dapjs.RequestWillBeSentData : dapjs.NetworkEventData
+---@field request dapjs.RequestData
+
+---@class dapjs.RequestWillBeSentEvent
+---@field event "requestWillBeSent"
+---@field data dapjs.RequestWillBeSentData
+
+---@class dapjs.ResponseData
+---@field status integer
+
+---@class dapjs.ResponseReceivedData : dapjs.NetworkEventData
+---@field response dapjs.ResponseData
+
+---@class dapjs.ResponseReceivedEvent
+---@field event "responseReceived"
+---@field data dapjs.ResponseReceivedData
+
+---@class dapjs.LoadingFinishedEvent
+---@field event "loadingFinished"
+---@field data dapjs.NetworkEventData
+
+---@class dap.listeners
+---@field event_networkEvent table<string, dap.EventListener<dapjs.NetworkEvent>>

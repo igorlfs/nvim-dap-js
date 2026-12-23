@@ -12,11 +12,14 @@ M.validate = function(config)
     util.validate("config.icons", {
         enabled = { config.icons.enabled, "string" },
         disabled = { config.icons.disabled, "string" },
+        pending = { config.icons.pending, "string" },
+        finished = { config.icons.finished, "string" },
     }, config.icons)
 
     util.validate("config.views", {
         instrumentation = { config.views.instrumentation, "table" },
         excluded_callers = { config.views.excluded_callers, "table" },
+        network = { config.views.network, "table" },
     }, config.views)
 
     for view_name, view in pairs(config.views) do
@@ -41,6 +44,11 @@ M.validate = function(config)
         remove = { view_keymaps.remove, { "string", "table" } },
         jump_to_caller = { view_keymaps.jump_to_caller, { "string", "table" } },
         jump_to_target = { view_keymaps.jump_to_target, { "string", "table" } },
+    }, view_keymaps)
+
+    view_keymaps = config.views.network.keymaps
+    util.validate("config.views.network.keymaps", {
+        clear = { view_keymaps.clear, { "string", "table" } },
     }, view_keymaps)
 end
 
