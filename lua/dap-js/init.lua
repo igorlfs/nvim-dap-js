@@ -5,6 +5,7 @@ local config = require("dap-js.config").config
 require("dap").listeners.before.initialize[require("dap-js.globals").PLUGIN_ID] = function()
     require("dap-js.instrumentation.setup").setup(config.views.instrumentation)
     require("dap-js.excluded-callers.setup").setup(config.views.excluded_callers)
+    require("dap-js.network.setup").setup(config.views.network)
 
     return true
 end
@@ -21,6 +22,7 @@ api.nvim_create_autocmd("SessionLoadPost", {
         require("dap-js.instrumentation.session").cleanup()
 
         require("dap-js.util").wipe_buf(require("dap-js.excluded-callers").name)
+        require("dap-js.util").wipe_buf(require("dap-js.network").name)
     end,
 })
 
