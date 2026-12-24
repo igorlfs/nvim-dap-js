@@ -5,14 +5,10 @@ local api = vim.api
 ---This seems to handle `:bd` and `:bw` cleanly
 ---@param buf integer
 ---@param pattern string
----@param cb? fun():nil
-local set_buf_unload = function(buf, pattern, cb)
+local set_buf_unload = function(buf, pattern)
     api.nvim_create_autocmd("BufUnload", {
         pattern = pattern,
         callback = function()
-            if cb then
-                cb()
-            end
             vim.schedule(function()
                 if api.nvim_buf_is_valid(buf) then
                     api.nvim_buf_delete(buf, { force = true })
@@ -55,8 +51,7 @@ end
 ---@param ft string
 ---@param keymaps table<string,dapjs.KeymapFun>
 ---@param config dapjs.ViewConfig
----@param cb? fun():nil
-M.set_buf = function(name, ft, keymaps, config, cb)
+M.set_buf = function(name, ft, keymaps, config)
     local buf = api.nvim_create_buf(false, false)
 
     api.nvim_buf_set_name(buf, name)
@@ -68,7 +63,7 @@ M.set_buf = function(name, ft, keymaps, config, cb)
     -- TODO maybe I should override `g?` for each buf
     require("dap-view").set_base_keymaps(buf)
 
-    set_buf_unload(buf, name, cb)
+    set_buf_unload(buf, name)
 
     return buf
 end

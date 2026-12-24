@@ -11,13 +11,26 @@ M.setup = function(config)
 
     local shared = require("dap-js.shared.setup")
 
-    local buf = shared.set_buf(network.name, network.ft, keymaps, config, function()
-        state.buf = nil
-    end)
+    local buf = shared.set_buf(network.name, network.ft, keymaps, config)
 
     state.buf = buf
 
     require("dap-js.network.listeners").setup_listeners()
+
+    local t = require("dap-js.network.util")
+
+    local new_throttler = function()
+        return t.setInterval(100, function()
+            vim.schedule(function()
+                if state.buf and api.nvim_buf_is_valid(state.buf) and state.dirty then
+                    require("dap-js.network.render").render()
+                    state.dirty = false
+                end
+            end)
+        end)
+    end
+
+    local throttler = new_throttler()
 
     local is_win_set_up = false
 
@@ -30,8 +43,10 @@ M.setup = function(config)
         end,
         buffer = function()
             if not api.nvim_buf_is_valid(buf) then
+                t.clearInterval(throttler)
                 buf = shared.set_buf(network.name, network.ft, keymaps, config)
                 state.buf = buf
+                throttler = new_throttler()
                 is_win_set_up = false
             end
 
@@ -42,31 +57,10 @@ M.setup = function(config)
                 shared.find_wins_and_set_win_options(buf)
                 is_win_set_up = true
             end
-            -- local task = vim.async.run(function()
-            --     state.semaphore:with(function()
-            --         if not is_win_set_up then
-            --             shared.find_wins_and_set_win_options(buf)
-            --             is_win_set_up = true
-            --         end
-            --
-            --         require("dap-js.network.render").render()
-            --
-            --         return {}
-            --     end)
-            --
-            --     return {}
-            -- end)
-            --
-            -- task:wait()
+
+            require("dap-js.network.render").render()
         end,
     })
-
-    -- api.nvim_create_autocmd("BufUnload", {
-    --     pattern = network.name,
-    --     callback = function()
-    --         state.buf = nil
-    --     end,
-    -- })
 end
 
 return M
