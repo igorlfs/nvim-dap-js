@@ -2,7 +2,6 @@
 
 ---@class dapjs.BaseRequest
 ---@field line integer
----@field timer? uv.uv_timer_t
 ---@field timestamp number
 
 ---@class dapjs.PendingRequestContent
@@ -32,15 +31,10 @@
 ---@class dapjs.NetworkState
 ---@field requests table<string,dapjs.Request>
 ---@field buf? integer
----@field throttler uv.uv_timer_t
----@field req_queue dapjs.NetworkEvent[]
 ---@field dirty boolean
 
 ---@type dapjs.NetworkState
 return {
     requests = {},
-    throttler = assert(vim.uv.new_timer()),
-    semaphore = vim.async.semaphore(),
-    req_queue = {},
     dirty = false,
 }

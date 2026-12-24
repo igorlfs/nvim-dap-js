@@ -1,124 +1,106 @@
 local M = {}
 
-local hl = vim.hl
-local api = vim.api
+---@class dapjs.Canvas
+---@field contents string[]
+---@field highlights [string, [integer,integer], [integer,integer]][][]
 
-M.render = function()
-    local state = require("dap-js.network.state")
+---@alias dapjs.Marks {virt_text: string }
 
-    -- local sorted = vim.deepcopy(vim.iter(state.requests):enumerate():totable())
-    --
-    -- table.sort(sorted, function(a, b)
-    --     return a[3].line < b[3].line
-    -- end)
-    -- -- table.sort(sorted, function(a, b)
-    -- --     return a[2].line < b[2].line
-    -- -- end)
-    --
-    -- local new = vim.iter(sorted)
-    --     :map(function(v)
-    --         return v[3]
-    --     end)
-    --     :totable()
-    --
-    -- for _, req in pairs(new) do
-    --     M.render_request(state.buf, req)
-    -- end
-    for _, req in pairs(state.requests) do
-        M.render_request(state.buf, req)
-    end
-    -- TODO wrapper to only render when dirty
-    -- TODO due to the "index problem", we should change approach:
-    -- instead of writing each line and its highlight, we should accumulate lines, write and then highlight all
-    -- (much like e.g., the og scopes view)
-    -- this might be better for PERF too?
-end
-
----@param buf integer
 ---@param req dapjs.Request
-M.render_request = function(buf, req)
-    local ns = require("dap-js.globals").NAMESPACE
+---@return [string[], [string, [integer,integer], [integer,integer]][][], dapjs.Marks]
+local render_request = function(req)
     local line = req.line
     local icons = require("dap-js.config").config.icons
     local data = req.content
 
+    local content, highlights, marks
+
     if req.status == "pending" then
-        local content = string.format("%s %s %s %s", icons.pending, data.method, data.path, data.host)
-
-        require("dap-js.util").set_lines(buf, line, line + 1, false, { content })
-
-        hl.range(buf, ns, "NvimDapViewWatchPending", { line, 0 }, { line, #icons.pending })
+        content = string.format("%s %s %s %s", icons.pending, data.method, data.path, data.host)
 
         local hl_start = #icons.pending + 1
         local hl_end = hl_start + #data.method
 
-        hl.range(buf, ns, "NvimDapViewFunction", { line, hl_start }, { line, hl_end })
+        local host_hl_start = hl_end + #data.path + 2
 
-        hl_start = hl_end + #data.path + 2
+        highlights = {
+            { "NvimDapViewWatchPending", { line, 0 }, { line, #icons.pending } },
+            { "NvimDapViewFunction", { line, hl_start }, { line, hl_end } },
+            { "NvimDapViewVirtualText", { line, host_hl_start }, { line, -1 } },
+        }
 
-        hl.range(buf, ns, "NvimDapViewVirtualText", { line, hl_start }, { line, -1 })
+        marks = { virt_text = string.format("%.1fs", data.time) }
+    elseif req.status == "received" or req.status == "finished" then
+        local received = req.status == "received"
 
-        -- api.nvim_buf_set_extmark(buf, ns, line, -1, {
-        --     id = data.extmark_id,
-        --     virt_text = { { string.format("%.1fs", data.time), "NvimDapViewVirtualTextUpdated" } },
-        --     hl_mode = "combine",
-        -- })
-        -- elseif req.status == "received" then
-        --     local content =
-        --         string.format("%s %d %s %s %s", icons.pending, data.status, data.method, data.path, data.host)
-        --
-        --     require("dap-js.util").set_lines(buf, line, line + 1, false, { content })
-        --
-        --     local hl_start = 0
-        --     local hl_end = #icons.pending
-        --
-        --     hl.range(buf, ns, "NvimDapViewWatchPending", { line, hl_start }, { line, hl_end })
-        --
-        --     hl_start = hl_end + 1
-        --     hl_end = hl_start + 3
-        --
-        --     hl.range(buf, ns, "NvimDapViewNumberDim", { line, hl_start }, { line, hl_end })
-        --
-        --     hl_start = hl_end + 1
-        --     hl_end = hl_start + #data.method
-        --
-        --     hl.range(buf, ns, "NvimDapViewFunction", { line, hl_start }, { line, hl_end })
-        --
-        --     hl_start = hl_end + #data.path + 2
-        --
-        --     hl.range(buf, ns, "NvimDapViewVirtualText", { line, hl_start }, { line, -1 })
-        -- elseif req.status == "finished" then
-        --     local content =
-        --         string.format("%s %d %s %s %s", icons.finished, data.status, data.method, data.path, data.host)
-        --
-        --     require("dap-js.util").set_lines(buf, line, line + 1, false, { content })
-        --
-        --     local hl_start = 0
-        --     local hl_end = #icons.finished
-        --
-        --     hl.range(buf, ns, "NvimDapViewExceptionFilterEnabled", { line, hl_start }, { line, hl_end })
-        --
-        --     hl_start = hl_end + 1
-        --     hl_end = hl_start + 3
-        --
-        --     hl.range(buf, ns, "NvimDapViewNumberDim", { line, hl_start }, { line, hl_end })
-        --
-        --     hl_start = hl_end + 1
-        --     hl_end = hl_start + #data.method
-        --
-        --     hl.range(buf, ns, "NvimDapViewFunction", { line, hl_start }, { line, hl_end })
-        --
-        --     hl_start = hl_end + #data.path + 2
-        --
-        --     hl.range(buf, ns, "NvimDapViewVirtualText", { line, hl_start }, { line, -1 })
-        --
-        --     local virt_text = { string.format("%.1fs", req.timestamp), "NvimDapViewVirtualTextUpdated" }
-        --
-        --     -- api.nvim_buf_set_extmark(buf, require("dap-js.globals").NAMESPACE, line, -1, {
-        --     --     id = data.extmark_id,
-        --     --     virt_text = { virt_text },
-        --     --     hl_mode = "combine",
-        --     -- })
+        local icon = received and icons.pending or icons.finished
+        content = string.format("%s %d %s %s %s", icon, data.status, data.method, data.path, data.host)
+
+        local hl_start = 0
+        local hl_end = #icon
+
+        local stat_hl_start = hl_end + 1
+        local stat_hl_end = stat_hl_start + 3
+
+        local method_hl_start = stat_hl_end + 1
+        local method_hl_end = method_hl_start + #data.method
+
+        local host_hl_start = method_hl_end + #data.path + 2
+
+        local icon_hl = received and "NvimDapViewWatchPending" or "NvimDapViewExceptionFilterEnabled"
+
+        highlights = {
+            { icon_hl, { line, hl_start }, { line, hl_end } },
+            { "NvimDapViewNumberDim", { line, stat_hl_start }, { line, stat_hl_end } },
+            { "NvimDapViewFunction", { line, method_hl_start }, { line, method_hl_end } },
+            { "NvimDapViewVirtualText", { line, host_hl_start }, { line, -1 } },
+        }
+
+        -- TODO figure out updating time
+
+        local t = received and data.time or req.timestamp
+        marks = { virt_text = string.format("%.1fs", t) }
+
+        -- if not received...
+        -- local virt_text = { string.format("%.1fs", req.timestamp), "NvimDapViewVirtualTextUpdated" }
+    end
+
+    return { content, highlights, marks }
+end
+M.render = function()
+    local state = require("dap-js.network.state")
+
+    ---@type table<integer,dapjs.Canvas>
+    local canvas = { contents = {}, highlights = {} }
+
+    ---@type table<string,dapjs.Marks>
+    local marks = {}
+
+    for k, req in pairs(state.requests) do
+        local contents, highlights, mark = unpack(render_request(req))
+        canvas.contents[req.line + 1] = contents
+        canvas.highlights[req.line + 1] = highlights
+        marks[k] = mark
+    end
+
+    require("dap-js.util").set_lines(state.buf, 0, -1, false, canvas.contents)
+
+    local ns = require("dap-js.globals").NAMESPACE
+
+    for _, highlights in ipairs(canvas.highlights) do
+        for _, highlight in ipairs(highlights) do
+            vim.hl.range(state.buf, ns, highlight[1], highlight[2], highlight[3])
+        end
+    end
+
+    for k, mark in pairs(marks) do
+        local req = state.requests[k]
+
+        state.requests[k].content.extmark_id = vim.api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
+            id = req.content.extmark_id,
+            virt_text = { { mark.virt_text, "NvimDapViewVirtualTextUpdated" } },
+            hl_mode = "combine",
+        })
     end
 end
 
