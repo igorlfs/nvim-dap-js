@@ -1,5 +1,7 @@
 local M = {}
 
+local api = vim.api
+
 local new_throttler = function()
     local state = require("dap-js.network.state")
 
@@ -12,7 +14,7 @@ local new_throttler = function()
         local marks = render.bump_timers()
 
         vim.schedule(function()
-            if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
+            if state.buf and api.nvim_buf_is_valid(state.buf) then
                 if state.dirty then
                     render.render()
                     state.dirty = false
@@ -32,20 +34,21 @@ M.setup = function(config)
     local network = require("dap-js.network")
     local state = require("dap-js.network.state")
 
-    local shared = require("dap-js.shared.setup")
-
     require("dap-js.network.listeners").setup_listeners()
 
     local throttler = new_throttler()
 
     local has_requests = function() return not vim.tbl_isempty(state.requests) end
 
-    local reset_throttler = function()
+    require("dap-js.network.scroll").setup_autocmds()
+
+    local buf_cb = function()
+        require("dap-js.network.scroll").setup_buf_attach_cb()
         require("dap-js.network.util").clearInterval(throttler)
         throttler = new_throttler()
     end
 
-    shared.register_view(network, config, has_requests, reset_throttler)
+    require("dap-js.shared.setup").register_view(network, config, has_requests, buf_cb)
 end
 
 return M
