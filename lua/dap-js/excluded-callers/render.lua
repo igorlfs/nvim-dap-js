@@ -1,8 +1,8 @@
 local M = {}
 
----@param buf integer
-M.render = function(buf)
+M.render = function()
     local fn = vim.fn
+    local state = require("dap-js.excluded-callers.state")
     local ns = require("dap-js.globals").NAMESPACE
 
     local excluded_callers = require("dap-view.state").excluded_callers
@@ -48,6 +48,8 @@ M.render = function(buf)
 
         content[#content + 1] = value
     end
+
+    local buf = assert(state.buf)
 
     require("dap-js.util").set_lines(buf, 0, -1, false, content)
 

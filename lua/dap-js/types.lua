@@ -1,5 +1,5 @@
 ---@class dapjs.KeymapFun
----@field fun (fun(buf: integer): nil)
+---@field fun (fun(): nil)
 ---@field desc string
 
 ---@class dapjs.IconConfigPartial : dapjs.IconConfig, {}

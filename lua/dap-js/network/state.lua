@@ -28,9 +28,8 @@
 
 ---@alias dapjs.Request dapjs.PendingRequest|dapjs.ReceivedRequest|dapjs.FinishedRequest
 
----@class dapjs.NetworkState
+---@class dapjs.NetworkState : dapjs.ViewState
 ---@field requests table<string,dapjs.Request>
----@field buf? integer
 ---@field dirty boolean
 
 ---@type dapjs.NetworkState

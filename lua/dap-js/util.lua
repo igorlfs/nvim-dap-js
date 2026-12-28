@@ -14,15 +14,14 @@ M.set_lines = function(buf, start, end_, strict_indexing, replacement)
 end
 
 ---@generic T, K
----@param cb fun(line: integer, buf: integer): K
----@param buf integer
+---@param cb fun(line: integer): K
 ---@return K
-M.at_cursor = function(cb, buf)
+M.at_cursor = function(cb)
     local win = api.nvim_get_current_win()
 
     local cursor_line = api.nvim_win_get_cursor(win)[1]
 
-    return cb(cursor_line, buf)
+    return cb(cursor_line)
 end
 
 ---@param sessions table<number,dap.Session>

@@ -115,7 +115,7 @@ require("dap-view").setup({
             -- ...
             "instrumentation",
             -- or
-            "xcallers",
+            "excluded-callers",
             -- ...
         },
     },

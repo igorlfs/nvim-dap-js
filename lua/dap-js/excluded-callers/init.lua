@@ -1,4 +1,6 @@
+---@type dapjs.View
 return {
-    name = "dap-js://excluded-callers",
-    ft = "dap-js-xcallers",
+    view_name = "excluded-callers",
+    buf_name = "dap-js://excluded-callers",
+    ft = "dap-js-excluded-callers",
 }

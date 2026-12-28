@@ -1,26 +1,26 @@
 ---@type table<dapjs.InstrumentationActions, dapjs.KeymapFun>
 return {
     toggle = {
-        fun = function(buf)
-            require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").toggle, buf)
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").toggle)
         end,
         desc = "toggle breakpoint",
     },
     insert = {
-        fun = function(buf)
-            require("dap-js.instrumentation.actions").insert(buf)
+        fun = function()
+            require("dap-js.instrumentation.actions").insert()
         end,
         desc = "insert XHR breakpoint",
     },
     remove = {
-        fun = function(buf)
-            require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").remove, buf)
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").remove)
         end,
         desc = "remove XHR breakpoint",
     },
     update = {
-        fun = function(buf)
-            require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").update, buf)
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.instrumentation.actions").update)
         end,
         desc = "update XHR breakpoint",
     },
