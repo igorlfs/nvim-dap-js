@@ -6,6 +6,22 @@ local M = {}
 
 ---@alias dapjs.Marks {virt_text: string }
 
+---@param marks table<string,dapjs.Marks>
+M.render_extmarks = function(marks)
+    local state = require("dap-js.network.state")
+    local ns = require("dap-js.globals").NAMESPACE
+
+    for k, mark in pairs(marks) do
+        local req = state.requests[k]
+
+        state.requests[k].content.extmark_id = vim.api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
+            id = req.content.extmark_id,
+            virt_text = { { mark.virt_text, "NvimDapViewVirtualTextUpdated" } },
+            hl_mode = "combine",
+        })
+    end
+end
+
 ---@param req dapjs.Request
 ---@return [string[], [string, [integer,integer], [integer,integer]][][], dapjs.Marks]
 local render_request = function(req)
@@ -13,7 +29,10 @@ local render_request = function(req)
     local icons = require("dap-js.config").config.icons
     local data = req.content
 
-    local content, highlights, marks
+    local content, highlights
+
+    ---@type table<string,dapjs.Marks>?
+    local marks = nil
 
     if req.status == "pending" then
         content = string.format("%s %s %s %s", icons.pending, data.method, data.path, data.host)
@@ -29,9 +48,10 @@ local render_request = function(req)
             { "NvimDapViewVirtualText", { line, host_hl_start }, { line, -1 } },
         }
 
-        marks = { virt_text = string.format("%.1fs", data.time) }
+        -- "pending" marks are updated by the timer, we don't need to worry about them here
     elseif req.status == "received" or req.status == "finished" then
         local received = req.status == "received"
+        local finished = not received
 
         local icon = received and icons.pending or icons.finished
         content = string.format("%s %d %s %s %s", icon, data.status, data.method, data.path, data.host)
@@ -56,17 +76,13 @@ local render_request = function(req)
             { "NvimDapViewVirtualText", { line, host_hl_start }, { line, -1 } },
         }
 
-        -- TODO figure out updating time
-
-        local t = received and data.time or req.timestamp
-        marks = { virt_text = string.format("%.1fs", t) }
-
-        -- if not received...
-        -- local virt_text = { string.format("%.1fs", req.timestamp), "NvimDapViewVirtualTextUpdated" }
+        -- We also don't need to worry about the "received" state here, because it'll be drawn by the timer
+        marks = finished and { virt_text = string.format("%.1fs", data.time) } or nil
     end
 
     return { content, highlights, marks }
 end
+
 M.render = function()
     local state = require("dap-js.network.state")
 
@@ -80,7 +96,9 @@ M.render = function()
         local contents, highlights, mark = unpack(render_request(req))
         canvas.contents[req.line + 1] = contents
         canvas.highlights[req.line + 1] = highlights
-        marks[k] = mark
+        if mark then
+            marks[k] = mark
+        end
     end
 
     require("dap-js.util").set_lines(state.buf, 0, -1, false, canvas.contents)
@@ -93,15 +111,23 @@ M.render = function()
         end
     end
 
-    for k, mark in pairs(marks) do
-        local req = state.requests[k]
+    M.render_extmarks(marks)
+end
 
-        state.requests[k].content.extmark_id = vim.api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
-            id = req.content.extmark_id,
-            virt_text = { { mark.virt_text, "NvimDapViewVirtualTextUpdated" } },
-            hl_mode = "combine",
-        })
+M.bump_timers = function()
+    local state = require("dap-js.network.state")
+
+    ---@type table<string,dapjs.Marks>
+    local marks = {}
+
+    for k, req in pairs(state.requests) do
+        if req.status == "pending" or req.status == "received" then
+            req.content.time = req.content.time + 0.1
+            marks[k] = { virt_text = string.format("%.1fs", req.content.time) }
+        end
     end
+
+    return marks
 end
 
 return M
