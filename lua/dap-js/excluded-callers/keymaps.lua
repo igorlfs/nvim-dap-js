@@ -7,20 +7,20 @@ return {
         desc = "clear all excluded callers",
     },
     remove = {
-        fun = function(buf)
-            require("dap-js.util").at_cursor(require("dap-js.excluded-callers.actions").remove, buf)
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.excluded-callers.actions").remove)
         end,
         desc = "remove excluded caller",
     },
     jump_to_caller = {
-        fun = function(buf)
-            require("dap-js.util").at_cursor(require("dap-js.excluded-callers.actions").jump_to_caller, buf)
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.excluded-callers.actions").jump_to_caller)
         end,
         desc = "jump to caller",
     },
     jump_to_target = {
-        fun = function(buf)
-            require("dap-js.util").at_cursor(require("dap-js.excluded-callers.actions").jump_to_target, buf)
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.excluded-callers.actions").jump_to_target)
         end,
         desc = "jump to target",
     },

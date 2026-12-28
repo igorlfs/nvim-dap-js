@@ -1,3 +1,7 @@
+---@class dapjs.NetworkView : dapjs.View
+---@field events string[]
+
+---@type dapjs.NetworkView
 return {
     events = {
         "requestWillBeSent",
@@ -6,6 +10,7 @@ return {
         "loadingFailed",
         "loadingFinished",
     },
-    name = "dap-js://network",
-    ft = "dapj-js-network",
+    view_name = "network",
+    buf_name = "dap-js://network",
+    ft = "dap-js-network",
 }

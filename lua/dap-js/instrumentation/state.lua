@@ -2,7 +2,7 @@
 ---@field value string
 ---@field enabled boolean
 
----@class dapjs.InstrumentationState
+---@class dapjs.InstrumentationState : dapjs.ViewState
 ---@field xhr dapjs.XHRBreakpoint[]
 ---@field xhr_enabled boolean
 ---@field catalog dapjs.CustomBreakpointGroup

@@ -44,8 +44,7 @@ M.clear = function()
 end
 
 ---@param line integer
----@param buf integer
-M.remove = function(line, buf)
+M.remove = function(line)
     local callers = require("dap-view.state").excluded_callers
 
     table.remove(callers, line)
@@ -55,7 +54,7 @@ M.remove = function(line, buf)
     if vim.tbl_isempty(callers) then
         require("dap-view").jump_to_view(require("dap-view.setup").config.winbar.default_section)
     else
-        require("dap-js.excluded-callers.render").render(buf)
+        require("dap-js.excluded-callers.render").render()
     end
 end
 

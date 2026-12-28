@@ -23,7 +23,7 @@ M.restore = function()
 end
 
 M.cleanup = function()
-    require("dap-js.util").wipe_buf(require("dap-js.instrumentation").name)
+    require("dap-js.util").wipe_buf(require("dap-js.instrumentation").buf_name)
 end
 
 return M

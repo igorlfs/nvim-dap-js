@@ -31,7 +31,7 @@ local set_buf_keymaps = function(buf, config, keymaps)
 
         for _, lhs in ipairs(keys) do
             vim.keymap.set("n", lhs, function()
-                action.fun(buf)
+                action.fun()
             end, { nowait = true, desc = action.desc, buf = buf })
         end
     end
@@ -47,23 +47,22 @@ local set_buf_options = function(buf, ft)
     b.filetype = ft
 end
 
----@param name string
----@param ft string
+---@param view dapjs.View
 ---@param keymaps table<string,dapjs.KeymapFun>
 ---@param config dapjs.ViewConfig
-M.set_buf = function(name, ft, keymaps, config)
+local set_buf = function(view, keymaps, config)
     local buf = api.nvim_create_buf(false, false)
 
-    api.nvim_buf_set_name(buf, name)
+    api.nvim_buf_set_name(buf, view.buf_name)
 
-    set_buf_options(buf, ft)
+    set_buf_options(buf, view.ft)
 
     set_buf_keymaps(buf, config, keymaps)
 
     -- TODO maybe I should override `g?` for each buf
     require("dap-view").set_base_keymaps(buf)
 
-    set_buf_unload(buf, name)
+    set_buf_unload(buf, view.buf_name)
 
     return buf
 end
@@ -87,6 +86,46 @@ M.find_wins_and_set_win_options = function(buf)
     for _, w in ipairs(wins) do
         set_win_options(w)
     end
+end
+
+---@param view dapjs.View
+---@param config dapjs.ViewConfig
+---@param cond fun(session: dap.Session):boolean
+---@param buf_cb? fun():nil
+M.register_view = function(view, config, cond, buf_cb)
+    local name = view.view_name
+
+    local keymaps = require("dap-js." .. name .. ".keymaps")
+    local state = require("dap-js." .. name .. ".state")
+
+    local is_win_set_up = false
+
+    require("dap-view").register_view(name, {
+        keymap = config.trigger,
+        label = config.label,
+        cond = cond,
+        buffer = function()
+            if not state.buf or not api.nvim_buf_is_valid(state.buf) then
+                state.buf = set_buf(view, keymaps, config)
+                if buf_cb then
+                    buf_cb()
+                end
+                is_win_set_up = false
+            end
+
+            return state.buf
+        end,
+        action = function()
+            if not is_win_set_up then
+                M.find_wins_and_set_win_options(state.buf)
+                is_win_set_up = true
+            end
+
+            local render = require("dap-js." .. name .. ".render")
+
+            render.render()
+        end,
+    })
 end
 
 return M

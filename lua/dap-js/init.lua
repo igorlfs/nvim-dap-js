@@ -21,8 +21,8 @@ api.nvim_create_autocmd("SessionLoadPost", {
         require("dap-js.instrumentation.session").restore()
         require("dap-js.instrumentation.session").cleanup()
 
-        require("dap-js.util").wipe_buf(require("dap-js.excluded-callers").name)
-        require("dap-js.util").wipe_buf(require("dap-js.network").name)
+        require("dap-js.util").wipe_buf(require("dap-js.excluded-callers").buf_name)
+        require("dap-js.util").wipe_buf(require("dap-js.network").buf_name)
     end,
 })
 

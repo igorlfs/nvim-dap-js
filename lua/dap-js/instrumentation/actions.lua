@@ -21,8 +21,7 @@ local update_breakpoints = function()
     end)()
 end
 
----@param buf integer
-M.insert = function(buf)
+M.insert = function()
     local state = require("dap-js.instrumentation.state")
 
     vim.ui.input({ prompt = "Break when URL contains: " }, function(input)
@@ -41,14 +40,13 @@ M.insert = function(buf)
 
             update_breakpoints()
 
-            require("dap-js.instrumentation.render").render(buf)
+            require("dap-js.instrumentation.render").render()
         end
     end)
 end
 
 ---@param line integer
----@param buf integer
-M.remove = function(line, buf)
+M.remove = function(line)
     local state = require("dap-js.instrumentation.state")
 
     if line == 1 or line > #state.xhr + 1 then
@@ -74,12 +72,11 @@ M.remove = function(line, buf)
 
     update_breakpoints()
 
-    require("dap-js.instrumentation.render").render(buf)
+    require("dap-js.instrumentation.render").render()
 end
 
 ---@param line integer
----@param buf integer
-M.update = function(line, buf)
+M.update = function(line)
     local state = require("dap-js.instrumentation.state")
 
     if line == 1 or line > #state.xhr + 1 then
@@ -108,14 +105,13 @@ M.update = function(line, buf)
 
             update_breakpoints()
 
-            require("dap-js.instrumentation.render").render(buf)
+            require("dap-js.instrumentation.render").render()
         end
     end)
 end
 
 ---@param line integer
----@param buf integer
-M.toggle = function(line, buf)
+M.toggle = function(line)
     local state = require("dap-js.instrumentation.state")
 
     if line == 1 then
@@ -162,7 +158,7 @@ M.toggle = function(line, buf)
 
     update_breakpoints()
 
-    require("dap-js.instrumentation.render").render(buf)
+    require("dap-js.instrumentation.render").render()
 end
 
 return M
