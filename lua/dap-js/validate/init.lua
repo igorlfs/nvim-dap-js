@@ -51,6 +51,8 @@ M.validate = function(config)
     view_keymaps = config.views.network.keymaps
     util.validate("config.views.network.keymaps", {
         clear = { view_keymaps.clear, { "string", "table" } },
+        copy_url = { view_keymaps.copy_url, { "string", "table" } },
+        replay = { view_keymaps.replay, { "string", "table" } },
     }, view_keymaps)
 end
 

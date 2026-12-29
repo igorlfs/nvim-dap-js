@@ -3,6 +3,8 @@
 ---@class dapjs.BaseRequest
 ---@field line integer
 ---@field timestamp number
+---@field url string
+---@field id string
 
 ---@class dapjs.PendingRequestContent
 ---@field method dapjs.Method
@@ -45,12 +47,14 @@
 
 ---@class dapjs.NetworkState : dapjs.ViewState
 ---@field requests table<integer,table<string,dapjs.Request>>
+---@field requests_by_line dapjs.Request[]
 ---@field dirty boolean
 ---@field last_seen_session_id? integer
 
 ---@type dapjs.NetworkState
 return {
     requests = {},
+    requests_by_line = {},
     dirty = false,
     last_seen_session_id = nil,
 }

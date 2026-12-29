@@ -122,10 +122,15 @@ M.render = function(session_id)
     ---@type table<string,dapjs.Marks>
     local marks = {}
 
+    for k, _ in ipairs(state.requests_by_line) do
+        state.requests_by_line[k] = nil
+    end
+
     for k, req in pairs(state.requests[session_id] or {}) do
         local contents, highlights, mark = unpack(render_request(req))
         canvas.contents[req.line + 1] = contents
         canvas.highlights[req.line + 1] = highlights
+        state.requests_by_line[req.line + 1] = req
         if mark then
             marks[k] = mark
         end
