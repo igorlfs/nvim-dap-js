@@ -50,7 +50,8 @@ M.setup_listeners = function()
                     method = request.method,
                     time = 0,
                     path = parsed.path,
-                    host = parsed.host,
+                    -- It's not possible to extract the host for some URIs, e.g., `data:image`
+                    host = parsed.host or request.url,
                 },
             }
         -- There's also "responseReceivedExtraInfo", but I don't think it adds anything?
