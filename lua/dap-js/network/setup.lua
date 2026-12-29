@@ -6,6 +6,15 @@ local new_throttler = function()
     local state = require("dap-js.network.state")
 
     return require("dap-js.network.util").setInterval(100, function()
+        local session = require("dap").session()
+
+        if session == nil or not vim.tbl_contains({ "pwa-node", "pwa-chrome" }, session.config.type) then
+            -- Early return if there's no ongoing session
+            -- We can't receive new updates for ongoing or new requests
+            -- And bumping the time for ongoing requests is pointless
+            return
+        end
+
         local render = require("dap-js.network.render")
         -- We always bump the timers, even if we won't render. This keeps the implementation "simpler"
         -- An alternative and likely more perfomatic approach would be to store the last instant
