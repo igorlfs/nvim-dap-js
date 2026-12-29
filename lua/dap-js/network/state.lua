@@ -44,11 +44,13 @@
 --- | dapjs.FailedRequest
 
 ---@class dapjs.NetworkState : dapjs.ViewState
----@field requests table<string,dapjs.Request>
+---@field requests table<integer,table<string,dapjs.Request>>
 ---@field dirty boolean
+---@field last_seen_session_id? integer
 
 ---@type dapjs.NetworkState
 return {
     requests = {},
     dirty = false,
+    last_seen_session_id = nil,
 }

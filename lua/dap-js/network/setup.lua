@@ -20,19 +20,19 @@ local new_throttler = function()
         -- An alternative and likely more perfomatic approach would be to store the last instant
         -- where things were rendered and apply _that_ delta to the timestamps
         -- I don't think there's a strong argument for worrying about that now
-        local marks = render.bump_timers()
+        local marks = render.bump_timers(session.id)
 
         vim.schedule(function()
             if state.buf and api.nvim_buf_is_valid(state.buf) then
                 if state.dirty then
-                    render.render()
+                    render.render(session.id)
                     state.dirty = false
                 end
 
                 -- Must happen after rendering to avoid drawing an extmark for an out of bounds line
                 -- Perhaps keeping this seperate of the "dirty" state is a bit misleading, but we get some
                 -- perf by only having to draw the extmarks
-                render.render_extmarks(marks)
+                render.render_extmarks(marks, session.id)
             end
         end)
     end)
@@ -47,7 +47,9 @@ M.setup = function(config)
 
     local throttler = new_throttler()
 
-    local has_requests = function() return not vim.tbl_isempty(state.requests) end
+    local has_requests = function(session)
+        return session and not vim.tbl_isempty(state.requests[session.id] or {})
+    end
 
     require("dap-js.network.scroll").setup_autocmds()
 

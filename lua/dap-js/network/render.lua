@@ -7,14 +7,15 @@ local M = {}
 ---@alias dapjs.Marks {virt_text: string }
 
 ---@param marks table<string,dapjs.Marks>
-M.render_extmarks = function(marks)
+---@param session_id integer
+M.render_extmarks = function(marks, session_id)
     local state = require("dap-js.network.state")
     local ns = require("dap-js.globals").NAMESPACE
 
     for k, mark in pairs(marks) do
-        local req = state.requests[k]
+        local req = state.requests[session_id][k]
 
-        state.requests[k].content.extmark_id = vim.api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
+        req.content.extmark_id = vim.api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
             id = req.content.extmark_id,
             virt_text = { { mark.virt_text, "NvimDapViewVirtualTextUpdated" } },
             hl_mode = "combine",
@@ -107,8 +108,13 @@ local render_request = function(req)
     return { content, highlights, marks }
 end
 
-M.render = function()
+---@param session_id? integer
+M.render = function(session_id)
     local state = require("dap-js.network.state")
+
+    session_id = session_id or state.last_seen_session_id
+    assert(session_id)
+    state.last_seen_session_id = session_id
 
     ---@type table<integer,dapjs.Canvas>
     local canvas = { contents = {}, highlights = {} }
@@ -116,7 +122,7 @@ M.render = function()
     ---@type table<string,dapjs.Marks>
     local marks = {}
 
-    for k, req in pairs(state.requests) do
+    for k, req in pairs(state.requests[session_id] or {}) do
         local contents, highlights, mark = unpack(render_request(req))
         canvas.contents[req.line + 1] = contents
         canvas.highlights[req.line + 1] = highlights
@@ -135,16 +141,17 @@ M.render = function()
         end
     end
 
-    M.render_extmarks(marks)
+    M.render_extmarks(marks, session_id)
 end
 
-M.bump_timers = function()
+---@param session_id integer
+M.bump_timers = function(session_id)
     local state = require("dap-js.network.state")
 
     ---@type table<string,dapjs.Marks>
     local marks = {}
 
-    for k, req in pairs(state.requests) do
+    for k, req in pairs(state.requests[session_id] or {}) do
         if req.status == "pending" or req.status == "received" then
             req.content.time = req.content.time + 0.1
             marks[k] = { virt_text = string.format("%.1fs", req.content.time) }
