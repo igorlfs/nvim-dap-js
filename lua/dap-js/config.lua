@@ -22,6 +22,8 @@ local M = {}
 
 ---@class dapjs.NetworkKeymapsConfig
 ---@field clear dapjs.KeymapConfig
+---@field copy_url dapjs.KeymapConfig
+---@field replay dapjs.KeymapConfig
 
 ---@generic T : table<string,dapjs.KeymapConfig>
 ---@class dapjs.ViewConfig
@@ -82,6 +84,8 @@ local default_config = {
             trigger = "M",
             keymaps = {
                 clear = "x",
+                copy_url = "c",
+                replay = "r",
             },
         },
     },
