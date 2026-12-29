@@ -38,7 +38,11 @@ M.setup_listeners = function()
         state.dirty = true
 
         if payload.event == "requestWillBeSent" then
-            local line = vim.tbl_count(state.requests)
+            -- Redirects may fire a second `requestWillBeSent`
+            -- Guard by reassigning to the original line
+            -- Else we may have multiple requests assigned to the same line, which cause a bunch of errors
+            local line = state.requests[data.requestId] and state.requests[data.requestId].line
+                or vim.tbl_count(state.requests)
             local request = data.request
             local parsed = assert(vim.uri.parse(request.url))
 
