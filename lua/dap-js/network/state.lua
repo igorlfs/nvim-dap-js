@@ -29,7 +29,19 @@
 ---@field status "unknown"
 ---@field content dapjs.PendingRequestContent
 
----@alias dapjs.Request dapjs.PendingRequest|dapjs.ReceivedRequest|dapjs.FinishedRequest|dapjs.UnknownRequest
+---@class dapjs.FailedRequestContent : dapjs.PendingRequestContent
+---@field error_text string
+
+---@class dapjs.FailedRequest : dapjs.BaseRequest
+---@field status "failed"
+---@field content dapjs.FailedRequestContent
+
+---@alias dapjs.Request
+--- | dapjs.PendingRequest
+--- | dapjs.ReceivedRequest
+--- | dapjs.FinishedRequest
+--- | dapjs.UnknownRequest
+--- | dapjs.FailedRequest
 
 ---@class dapjs.NetworkState : dapjs.ViewState
 ---@field requests table<string,dapjs.Request>
