@@ -15,6 +15,7 @@ M.validate = function(config)
         pending = { config.icons.pending, "string" },
         finished = { config.icons.finished, "string" },
         unknown = { config.icons.unknown, "string" },
+        error = { config.icons.error, "string" },
     }, config.icons)
 
     util.validate("config.views", {

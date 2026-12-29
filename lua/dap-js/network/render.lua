@@ -31,7 +31,7 @@ local render_request = function(req)
 
     local content, highlights
 
-    ---@type table<string,dapjs.Marks>?
+    ---@type dapjs.Marks?
     local marks = nil
 
     if req.status == "pending" or req.status == "unknown" then
@@ -81,6 +81,27 @@ local render_request = function(req)
 
         -- We also don't need to worry about the "received" state here, because it'll be drawn by the timer
         marks = finished and { virt_text = string.format("%.1fs", data.time) } or nil
+    elseif req.status == "failed" then
+        local icon = icons.error
+
+        content = string.format("%s %s %s %s %s", icon, data.error_text, data.method, data.path, data.host)
+
+        local hl_start = #icon + 1
+        local hl_end = hl_start + #data.error_text
+
+        local method_hl_start = hl_end + 1
+        local method_hl_end = method_hl_start + #data.method
+
+        local host_hl_start = method_hl_end + #data.path + 2
+
+        highlights = {
+            { "NvimDapViewExceptionFilterDisabled", { line, 0 }, { line, #icon } },
+            { "NvimDapViewWatchError", { line, hl_start }, { line, hl_end } },
+            { "NvimDapViewFunction", { line, method_hl_start }, { line, method_hl_end } },
+            { "NvimDapViewVirtualText", { line, host_hl_start }, { line, -1 } },
+        }
+
+        marks = { virt_text = string.format("%.1fs", req.timestamp) }
     end
 
     return { content, highlights, marks }

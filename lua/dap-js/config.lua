@@ -48,6 +48,7 @@ local M = {}
 ---@field pending string
 ---@field finished string
 ---@field unknown string
+---@field error string
 
 ---@class dapjs.ConfigStrict
 ---@field icons dapjs.IconConfig
@@ -85,11 +86,12 @@ local default_config = {
         },
     },
     icons = {
-        enabled = "",
-        disabled = "",
+        enabled = " ",
+        disabled = " ",
         pending = " ",
         finished = " ",
         unknown = " ",
+        error = " ",
     },
 }
 

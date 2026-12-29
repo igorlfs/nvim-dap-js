@@ -53,6 +53,7 @@ M.setup_listeners = function()
                     host = parsed.host,
                 },
             }
+        -- There's also "responseReceivedExtraInfo", but I don't think it adds anything?
         elseif payload.event == "responseReceived" then
             if state.requests[data.requestId] then
                 state.requests[data.requestId].status = "received"
@@ -65,10 +66,15 @@ M.setup_listeners = function()
                 state.requests[data.requestId].status = "finished"
                 state.requests[data.requestId].timestamp = data.timestamp - req.timestamp
             end
+        elseif payload.event == "loadingFailed" then
+            if state.requests[data.requestId] then
+                local req = state.requests[data.requestId]
+
+                state.requests[data.requestId].status = "failed"
+                state.requests[data.requestId].timestamp = data.timestamp - req.timestamp
+                state.requests[data.requestId].content.error_text = data.errorText
+            end
         end
-        -- TODO test with chrome
-        -- TODO responseReceivedExtraInfo
-        -- TODO loadingFailed
     end
 
     dap.listeners.after.event_terminated[plugin_id] = quit_listener
