@@ -10,17 +10,18 @@ local init_listener = function(session)
     end
 end
 
-local quit_listener = function()
+---@param session dap.Session
+local quit_listener = function(session)
     local state = require("dap-js.network.state")
 
-    for _, req in pairs(state.requests) do
+    for _, req in pairs(state.requests[session.id] or {}) do
         if vim.tbl_contains({ "pending", "received" }, req.status) then
             req.status = "unknown"
         end
     end
 
     if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
-        require("dap-js.network.render").render()
+        require("dap-js.network.render").render(session.id)
     end
 end
 
@@ -32,8 +33,28 @@ M.setup_listeners = function()
     dap.listeners.after.launch[plugin_id] = init_listener
     dap.listeners.after.attach[plugin_id] = init_listener
 
-    dap.listeners.after.event_networkEvent[plugin_id] = function(_, payload)
+    -- TODO could probably namespace all listeners per view (this would be annoying to debug)
+    dap.listeners.on_session[plugin_id .. "-network"] = function(_, new)
+        if new then
+            state.last_seen_session_id = new.id
+
+            if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
+                require("dap-js.network.render").render(new.id)
+            end
+        end
+    end
+
+    dap.listeners.after.event_networkEvent[plugin_id] = function(session, payload)
         local data = payload.data
+
+        local session_id = session.id
+        local req_id = data.requestId
+
+        if state.requests[session_id] == nil then
+            state.requests[session_id] = {}
+        end
+
+        local req = state.requests[session_id][req_id]
 
         state.dirty = true
 
@@ -41,12 +62,11 @@ M.setup_listeners = function()
             -- Redirects may fire a second `requestWillBeSent`
             -- Guard by reassigning to the original line
             -- Else we may have multiple requests assigned to the same line, which cause a bunch of errors
-            local line = state.requests[data.requestId] and state.requests[data.requestId].line
-                or vim.tbl_count(state.requests)
+            local line = req and req.line or vim.tbl_count(state.requests[session_id])
             local request = data.request
             local parsed = assert(vim.uri.parse(request.url))
 
-            state.requests[data.requestId] = {
+            state.requests[session_id][req_id] = {
                 line = line,
                 status = "pending",
                 timestamp = data.timestamp,
@@ -60,24 +80,20 @@ M.setup_listeners = function()
             }
         -- There's also "responseReceivedExtraInfo", but I don't think it adds anything?
         elseif payload.event == "responseReceived" then
-            if state.requests[data.requestId] then
-                state.requests[data.requestId].status = "received"
-                state.requests[data.requestId].content.status = data.response.status
+            if req then
+                req.status = "received"
+                req.content.status = data.response.status
             end
         elseif payload.event == "loadingFinished" then
-            if state.requests[data.requestId] then
-                local req = state.requests[data.requestId]
-
-                state.requests[data.requestId].status = "finished"
-                state.requests[data.requestId].timestamp = data.timestamp - req.timestamp
+            if req then
+                req.status = "finished"
+                req.timestamp = data.timestamp - req.timestamp
             end
         elseif payload.event == "loadingFailed" then
-            if state.requests[data.requestId] then
-                local req = state.requests[data.requestId]
-
-                state.requests[data.requestId].status = "failed"
-                state.requests[data.requestId].timestamp = data.timestamp - req.timestamp
-                state.requests[data.requestId].content.error_text = data.errorText
+            if req then
+                req.status = "failed"
+                req.timestamp = data.timestamp - req.timestamp
+                req.content.error_text = data.errorText
             end
         end
     end

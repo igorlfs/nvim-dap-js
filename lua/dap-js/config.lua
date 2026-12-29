@@ -79,7 +79,7 @@ local default_config = {
         },
         network = {
             label = "Network",
-            trigger = "S",
+            trigger = "M",
             keymaps = {
                 clear = "x",
             },
