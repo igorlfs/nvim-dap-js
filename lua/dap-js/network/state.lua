@@ -22,11 +22,14 @@
 ---@field status "received"
 ---@field content dapjs.ReceivedRequestContent
 
----@class dapjs.FinishedRequest : dapjs.BaseRequest
+---@class dapjs.FinishedRequest : dapjs.ReceivedRequest
 ---@field status "finished"
----@field content dapjs.ReceivedRequestContent
 
----@alias dapjs.Request dapjs.PendingRequest|dapjs.ReceivedRequest|dapjs.FinishedRequest
+---@class dapjs.UnknownRequest : dapjs.BaseRequest
+---@field status "unknown"
+---@field content dapjs.PendingRequestContent
+
+---@alias dapjs.Request dapjs.PendingRequest|dapjs.ReceivedRequest|dapjs.FinishedRequest|dapjs.UnknownRequest
 
 ---@class dapjs.NetworkState : dapjs.ViewState
 ---@field requests table<string,dapjs.Request>

@@ -34,16 +34,19 @@ local render_request = function(req)
     ---@type table<string,dapjs.Marks>?
     local marks = nil
 
-    if req.status == "pending" then
-        content = string.format("%s %s %s %s", icons.pending, data.method, data.path, data.host)
+    if req.status == "pending" or req.status == "unknown" then
+        local pending = req.status == "pending"
+        local icon = pending and icons.pending or icons.unknown
 
-        local hl_start = #icons.pending + 1
+        content = string.format("%s %s %s %s", icon, data.method, data.path, data.host)
+
+        local hl_start = #icon + 1
         local hl_end = hl_start + #data.method
 
         local host_hl_start = hl_end + #data.path + 2
 
         highlights = {
-            { "NvimDapViewWatchPending", { line, 0 }, { line, #icons.pending } },
+            { "NvimDapViewWatchPending", { line, 0 }, { line, #icon } },
             { "NvimDapViewFunction", { line, hl_start }, { line, hl_end } },
             { "NvimDapViewVirtualText", { line, host_hl_start }, { line, -1 } },
         }

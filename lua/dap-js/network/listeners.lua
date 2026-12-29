@@ -10,15 +10,29 @@ local init_listener = function(session)
     end
 end
 
-M.setup_listeners = function()
-    local dap = require("dap")
-    local pluginId = require("dap-js.globals").PLUGIN_ID
+local quit_listener = function()
     local state = require("dap-js.network.state")
 
-    dap.listeners.after.launch[pluginId] = init_listener
-    dap.listeners.after.attach[pluginId] = init_listener
+    for _, req in pairs(state.requests) do
+        if vim.tbl_contains({ "pending", "received" }, req.status) then
+            req.status = "unknown"
+        end
+    end
 
-    dap.listeners.after.event_networkEvent[pluginId] = function(_, payload)
+    if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
+        require("dap-js.network.render").render()
+    end
+end
+
+M.setup_listeners = function()
+    local dap = require("dap")
+    local plugin_id = require("dap-js.globals").PLUGIN_ID
+    local state = require("dap-js.network.state")
+
+    dap.listeners.after.launch[plugin_id] = init_listener
+    dap.listeners.after.attach[plugin_id] = init_listener
+
+    dap.listeners.after.event_networkEvent[plugin_id] = function(_, payload)
         local data = payload.data
 
         state.dirty = true
@@ -57,7 +71,8 @@ M.setup_listeners = function()
         -- TODO loadingFailed
     end
 
-    -- TODO cleanup on session exit or whatever
+    dap.listeners.after.event_terminated[plugin_id] = quit_listener
+    dap.listeners.after.disconnect[plugin_id] = quit_listener
 end
 
 return M
