@@ -36,7 +36,9 @@ M.setup_buf_attach_cb = function()
                     -- We assume we're in the right buffer, because we just fetched it
                     -- But maybe this could run into races, given the schedule
                     vim.schedule(function()
-                        api.nvim_win_set_cursor(win, { api.nvim_buf_line_count(buf), 0 })
+                        if api.nvim_win_is_valid(win) then
+                            api.nvim_win_set_cursor(win, { api.nvim_buf_line_count(buf), 0 })
+                        end
                     end)
                 end
             end
