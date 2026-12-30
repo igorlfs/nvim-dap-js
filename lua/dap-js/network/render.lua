@@ -1,5 +1,9 @@
 local M = {}
 
+local api = vim.api
+
+local tick = 0
+
 ---@class dapjs.Canvas
 ---@field contents string[]
 ---@field highlights [string, [integer,integer], [integer,integer]][][]
@@ -15,7 +19,7 @@ M.render_extmarks = function(marks, session_id)
     for k, mark in pairs(marks) do
         local req = state.requests[session_id][k]
 
-        req.content.extmark_id = vim.api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
+        req.content.extmark_id = api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
             id = req.content.extmark_id,
             virt_text = { { mark.virt_text, "NvimDapViewVirtualTextUpdated" } },
             hl_mode = "combine",
@@ -138,7 +142,14 @@ M.render = function(session_id)
 
     require("dap-js.util").set_lines(state.buf, 0, -1, false, canvas.contents)
 
-    local ns = require("dap-js.globals").NAMESPACE
+    -- Always create a new namespace, to avoid growing a single namespace unbounded
+    local old_ns = api.nvim_create_namespace(string.format("dap-js-network-hl-%d", tick))
+
+    api.nvim_buf_clear_namespace(state.buf, old_ns, 0, -1)
+
+    tick = tick + 1
+
+    local ns = api.nvim_create_namespace(string.format("dap-js-network-hl-%d", tick))
 
     for _, highlights in ipairs(canvas.highlights) do
         for _, highlight in ipairs(highlights) do
