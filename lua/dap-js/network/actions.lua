@@ -91,12 +91,6 @@ M.open_response_body = function(line)
             return
         end
 
-        -- TODO there's probably a more reliable way to do this
-        if req.mime_type ~= "application/json" and not vim.startswith(req.mime_type, "text/") then
-            vim.notify(string.format("Unsupported mimeType: %s", req.mime_type))
-            return
-        end
-
         local state = require("dap-js.network.state")
 
         local session_id = state.last_seen_session_id
@@ -123,6 +117,7 @@ M.open_response_body = function(line)
         end
 
         local fmt = require("dap-view.util.fmt")
+        local util = require("dap-js.network.util")
 
         coroutine.wrap(function()
             local err, result = session:request("networkCall", {
@@ -151,6 +146,11 @@ M.open_response_body = function(line)
             end
 
             state.response_bodies[id] = body
+
+            if not util.is_utf8(body) then
+                vim.notify("Response contains binary data")
+                return
+            end
 
             local buf = uri.to_buf(uri.from_fname(fname))
 

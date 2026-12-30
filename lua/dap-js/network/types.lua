@@ -23,7 +23,6 @@
 
 ---@class dapjs.ResponseData
 ---@field status integer
----@field mimeType string
 
 ---@class dapjs.ResponseReceivedData : dapjs.NetworkEventData
 ---@field response dapjs.ResponseData
