@@ -52,6 +52,7 @@
 ---@field dirty boolean
 ---@field last_seen_session_id? integer
 ---@field response_bodies table<string,string>
+---@field reset? boolean True when all sessions finish: a new session can then wipe all data that before it
 
 ---@type dapjs.NetworkState
 return {
