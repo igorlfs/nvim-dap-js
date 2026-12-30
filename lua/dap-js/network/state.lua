@@ -5,13 +5,13 @@
 ---@field timestamp number
 ---@field url string
 ---@field id string
+---@field started_at number
 
 ---@class dapjs.PendingRequestContent
 ---@field method dapjs.Method
 ---@field path string
 ---@field host string
 ---@field extmark_id? integer
----@field time number
 
 ---@class dapjs.PendingRequest : dapjs.BaseRequest
 ---@field status "pending"
