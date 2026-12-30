@@ -70,20 +70,6 @@ M.setup = function(config)
         end,
     })
 
-    api.nvim_create_autocmd("BufUnload", {
-        pattern = "dap-js://*/body",
-        callback = function(args)
-            local buf = args.buf
-
-            local fname = api.nvim_buf_get_name(buf)
-            local session_id, req_id = fname:match("^dap%-js://(%d+)/(.*)/body")
-
-            local id = string.format("%s+%s", session_id, req_id)
-
-            state.response_bodies[id] = nil
-        end,
-    })
-
     local throttler = new_throttler()
 
     ---@param session? dap.Session

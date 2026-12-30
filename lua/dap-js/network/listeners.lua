@@ -11,6 +11,12 @@ local init_listener = function(session)
         if not session.parent then
             -- Forget the previously displayed session
             state.last_seen_session_id = nil
+
+            -- Apparently node refuses to send the body multiple times, so we can't cleanup on buffer deletion
+            -- The alternative is deleting when a new root session is created
+            for k, _ in pairs(state.response_bodies) do
+                state.response_bodies[k] = nil
+            end
         else
             coroutine.wrap(function()
                 -- VSCode also enables this unconditionally

@@ -79,8 +79,7 @@ M.open_response_body = function(line)
     local req = require("dap-js.network.state").requests_by_line[line]
 
     if req then
-        -- vscode's code says "a request that is paused in the response state",
-        -- which I'm assuming to be "finished"
+        -- vscode's code says "a request that is paused in the response state"
         if req.status ~= "finished" then
             vim.notify("Can only fetch body for finished requests")
             return
@@ -100,6 +99,17 @@ M.open_response_body = function(line)
         local session = rec_get_session(require("dap").sessions(), session_id)
         if not session then
             vim.notify("Session not found")
+            return
+        end
+
+        local fname = string.format("dap-js://%d/%s/body", session.id, req.id)
+
+        local id = string.format("%d+%s", session.id, req.id)
+
+        if state.response_bodies[id] then
+            local buf = uri.to_buf(uri.from_fname(fname))
+
+            api.nvim_open_tabpage(buf, true, {})
             return
         end
 
@@ -131,14 +141,9 @@ M.open_response_body = function(line)
                 body = vim.base64.decode(body)
             end
 
-            local fname = string.format("dap-js://%d/%s/body", session.id, req.id)
+            state.response_bodies[id] = body
 
             local buf = uri.to_buf(uri.from_fname(fname))
-
-            local id = string.format("%d+%s", session.id, req.id)
-            if state.response_bodies[id] == nil then
-                state.response_bodies[id] = body
-            end
 
             -- maybe switchbuf? yada, yada, yada
             api.nvim_open_tabpage(buf, true, {})
