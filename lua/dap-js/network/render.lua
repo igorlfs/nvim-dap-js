@@ -169,8 +169,8 @@ M.bump_timers = function(session_id)
 
     for k, req in pairs(state.requests[session_id] or {}) do
         if req.status == "pending" or req.status == "received" then
-            req.content.time = req.content.time + 0.1
-            marks[k] = { virt_text = string.format("%.1fs", req.content.time) }
+            local elapsed = (vim.uv.hrtime() - req.started_at) / 1e9
+            marks[k] = { virt_text = string.format("%.1fs", elapsed) }
         end
     end
 

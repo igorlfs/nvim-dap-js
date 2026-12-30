@@ -70,11 +70,11 @@ M.setup_listeners = function()
                 line = line,
                 status = "pending",
                 timestamp = data.timestamp,
+                started_at = vim.uv.hrtime(),
                 url = request.url,
                 id = req_id,
                 content = {
                     method = request.method,
-                    time = 0,
                     path = parsed.path,
                     -- It's not possible to extract the host for some URIs, e.g., `data:image`
                     host = parsed.host or request.url,
