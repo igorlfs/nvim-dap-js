@@ -103,8 +103,8 @@ M.setup_listeners = function()
         end
     end
 
-    dap.listeners.after.event_terminated[plugin_id] = quit_listener
-    dap.listeners.after.disconnect[plugin_id] = quit_listener
+    dap.listeners.before.event_terminated[plugin_id] = quit_listener
+    dap.listeners.before.disconnect[plugin_id] = quit_listener
 end
 
 return M
