@@ -17,6 +17,14 @@ local init_listener = function(session)
             for k, _ in pairs(state.response_bodies) do
                 state.response_bodies[k] = nil
             end
+
+            if state.reset then
+                -- Clear requests from previous sessions
+                for k, _ in pairs(state.requests) do
+                    state.requests[k] = nil
+                end
+                state.reset = false
+            end
         else
             coroutine.wrap(function()
                 -- VSCode also enables this unconditionally
@@ -61,7 +69,7 @@ M.setup_listeners = function()
     dap.listeners.after.attach[plugin_id] = init_listener
 
     -- TODO could probably namespace all listeners per view (this would be annoying to debug)
-    dap.listeners.on_session[plugin_id .. "-network"] = function(_, new)
+    dap.listeners.on_session[plugin_id .. "-network"] = function(old, new)
         -- Root sessions can't store requests
         if new and new.parent then
             state.last_seen_session_id = new.id
@@ -69,6 +77,9 @@ M.setup_listeners = function()
             if state.buf and api.nvim_buf_is_valid(state.buf) then
                 require("dap-js.network.render").render(new.id)
             end
+        end
+        if old and not new then
+            state.reset = true
         end
     end
 
