@@ -1,5 +1,7 @@
 local M = {}
 
+local api = vim.api
+
 ---@param session dap.Session
 local init_listener = function(session)
     -- TODO guarding by adapter seems to be a nice idea
@@ -16,18 +18,22 @@ local init_listener = function(session)
             end)()
 
             session.on_close[require("dap-js.globals").PLUGIN_ID] = function(s)
-                for _, req in pairs(state.requests[s.id] or {}) do
-                    if vim.tbl_contains({ "pending", "received" }, req.status) then
-                        req.status = "unknown"
-                    end
-                end
+                local ns = require("dap-js.globals").NAMESPACE
 
                 vim.schedule(function()
+                    for _, req in pairs(state.requests[s.id] or {}) do
+                        if vim.tbl_contains({ "pending", "received" }, req.status) then
+                            api.nvim_buf_del_extmark(state.buf, ns, req.content.extmark_id)
+
+                            req.status = "unknown"
+                        end
+                    end
+
                     -- Only redraw if the closed session is the one being displayed
                     -- `render` sets the displayed session, so rendering a background session would hijack the view
                     local displayed = require("dap-js.network.util").view_session_id(require("dap").session())
 
-                    if state.buf and vim.api.nvim_buf_is_valid(state.buf) and displayed == s.id then
+                    if state.buf and api.nvim_buf_is_valid(state.buf) and displayed == s.id then
                         require("dap-js.network.render").render(s.id)
                     end
                 end)
@@ -50,7 +56,7 @@ M.setup_listeners = function()
         if new and new.parent then
             state.last_seen_session_id = new.id
 
-            if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
+            if state.buf and api.nvim_buf_is_valid(state.buf) then
                 require("dap-js.network.render").render(new.id)
             end
         end
