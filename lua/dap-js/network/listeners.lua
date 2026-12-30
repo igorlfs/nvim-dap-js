@@ -10,8 +10,6 @@ local init_listener = function(session)
 
         local state = require("dap-js.network.state")
 
-        state.child_sessions[session.id] = true
-
         session.on_close[require("dap-js.globals").PLUGIN_ID] = function(s)
             for _, req in pairs(state.requests[s.id] or {}) do
                 if vim.tbl_contains({ "pending", "received" }, req.status) then
@@ -57,6 +55,12 @@ M.setup_listeners = function()
 
         if state.requests[session_id] == nil then
             state.requests[session_id] = {}
+        end
+
+        -- The first session that fires events assumes the role of the one being shown
+        -- This is useful when no session has stopped yet
+        if state.last_seen_session_id == nil then
+            state.last_seen_session_id = session_id
         end
 
         local req = state.requests[session_id][req_id]
