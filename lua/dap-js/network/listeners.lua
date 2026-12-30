@@ -4,7 +4,6 @@ local api = vim.api
 
 ---@param session dap.Session
 local init_listener = function(session)
-    -- TODO guarding by adapter seems to be a nice idea
     if vim.tbl_contains({ "pwa-node", "pwa-chrome" }, session.config.type) then
         local state = require("dap-js.network.state")
 
@@ -75,7 +74,7 @@ M.setup_listeners = function()
     -- TODO could probably namespace all listeners per view (this would be annoying to debug)
     dap.listeners.on_session[plugin_id .. "-network"] = function(old, new)
         -- Root sessions can't store requests
-        if new and new.parent then
+        if new and new.parent and vim.tbl_contains({ "pwa-node", "pwa-chrome" }, new.config.type) then
             state.last_seen_session_id = new.id
 
             if state.buf and api.nvim_buf_is_valid(state.buf) then
