@@ -135,12 +135,10 @@ M.open_response_body = function(line)
 
             local buf = uri.to_buf(uri.from_fname(fname))
 
-            api.nvim_create_autocmd("BufReadCmd", {
-                buf = buf,
-                callback = function(args)
-                    api.nvim_buf_set_lines(args.buf, 0, -1, true, body)
-                end,
-            })
+            local id = string.format("%d+%s", session.id, req.id)
+            if state.response_bodies[id] == nil then
+                state.response_bodies[id] = body
+            end
 
             -- maybe switchbuf? yada, yada, yada
             api.nvim_open_tabpage(buf, true, {})

@@ -51,6 +51,7 @@
 ---@field requests_by_line dapjs.Request[]
 ---@field dirty boolean
 ---@field last_seen_session_id? integer
+---@field response_bodies table<string,string>
 
 ---@type dapjs.NetworkState
 return {
@@ -58,4 +59,5 @@ return {
     requests_by_line = {},
     dirty = false,
     last_seen_session_id = nil,
+    response_bodies = {},
 }
