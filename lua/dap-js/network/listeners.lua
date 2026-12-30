@@ -23,6 +23,10 @@ local init_listener = function(session)
                 for k, _ in pairs(state.requests) do
                     state.requests[k] = nil
                 end
+                local selected_view = require("dap-view.state").current_section
+                if selected_view == "network" then
+                    require("dap-view").show_view(require("dap-view.setup").config.winbar.default_section)
+                end
                 state.reset = false
             end
         else

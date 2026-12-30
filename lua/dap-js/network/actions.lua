@@ -25,7 +25,10 @@ M.clear_log = function(session_id)
     local state = require("dap-js.network.state")
 
     session_id = session_id or state.last_seen_session_id
-    assert(session_id)
+    if not session_id then
+        vim.notify("Session not found")
+        return
+    end
 
     state.requests[session_id] = {}
 
@@ -53,7 +56,10 @@ M.replay_request = function(line)
         local state = require("dap-js.network.state")
 
         local session_id = state.last_seen_session_id
-        assert(session_id, "has session id")
+        if not session_id then
+            vim.notify("Session not found")
+            return
+        end
 
         local session = rec_get_session(require("dap").sessions(), session_id)
         if not session then
@@ -94,7 +100,10 @@ M.open_response_body = function(line)
         local state = require("dap-js.network.state")
 
         local session_id = state.last_seen_session_id
-        assert(session_id, "has session id")
+        if not session_id then
+            vim.notify("Session not found")
+            return
+        end
 
         local fname = string.format("dap-js://%d/%s/body", session_id, req.id)
 
