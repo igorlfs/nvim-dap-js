@@ -54,7 +54,7 @@ M.setup = function(config)
     require("dap-js.network.listeners").setup_listeners()
 
     api.nvim_create_autocmd("BufReadCmd", {
-        pattern = "dap-js://*",
+        pattern = "dap-js://*/body",
         callback = function(args)
             local buf = args.buf
 
@@ -71,7 +71,7 @@ M.setup = function(config)
     })
 
     api.nvim_create_autocmd("BufUnload", {
-        pattern = "dap-js://*",
+        pattern = "dap-js://*/body",
         callback = function(args)
             local buf = args.buf
 
