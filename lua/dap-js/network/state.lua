@@ -22,7 +22,6 @@
 
 ---@class dapjs.ReceivedRequest : dapjs.BaseRequest
 ---@field status "received"
----@field mime_type string
 ---@field content dapjs.ReceivedResponseContent
 
 ---@class dapjs.FinishedRequest : dapjs.ReceivedRequest
