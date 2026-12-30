@@ -21,9 +21,11 @@ local init_listener = function(session)
                 local ns = require("dap-js.globals").NAMESPACE
 
                 vim.schedule(function()
+                    local buf_is_valid = state.buf and api.nvim_buf_is_valid(state.buf)
+
                     for _, req in pairs(state.requests[s.id] or {}) do
                         if vim.tbl_contains({ "pending", "received" }, req.status) then
-                            if req.content.extmark_id then
+                            if buf_is_valid and req.content.extmark_id then
                                 api.nvim_buf_del_extmark(state.buf, ns, req.content.extmark_id)
                             end
 
@@ -35,7 +37,7 @@ local init_listener = function(session)
                     -- `render` sets the displayed session, so rendering a background session would hijack the view
                     local displayed = require("dap-js.network.util").view_session_id(require("dap").session())
 
-                    if state.buf and api.nvim_buf_is_valid(state.buf) and displayed == s.id then
+                    if buf_is_valid and displayed == s.id then
                         require("dap-js.network.render").render(s.id)
                     end
                 end)
