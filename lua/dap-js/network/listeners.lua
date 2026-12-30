@@ -18,8 +18,11 @@ local init_listener = function(session)
             end
 
             vim.schedule(function()
-                -- Root sessions can't store requests
-                if state.buf and vim.api.nvim_buf_is_valid(state.buf) and state.child_sessions[s.id] then
+                -- Only redraw if the closed session is the one being displayed
+                -- `render` sets the displayed session, so rendering a background session would hijack the view
+                local displayed = require("dap-js.network.util").view_session_id(require("dap").session())
+
+                if state.buf and vim.api.nvim_buf_is_valid(state.buf) and displayed == s.id then
                     require("dap-js.network.render").render(s.id)
                 end
             end)
