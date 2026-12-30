@@ -1,5 +1,8 @@
 local M = {}
 
+local api = vim.api
+local uri = vim.uri
+
 ---@param sessions table<number, dap.Session>
 ---@param id number
 ---@return dap.Session?
@@ -66,6 +69,79 @@ M.replay_request = function(line)
             if err then
                 vim.notify(string.format("Error replaying request: %s", fmt.dap_error(err)))
             end
+        end)()
+    end
+end
+
+---@param line integer
+M.open_response_body = function(line)
+    local req = require("dap-js.network.state").requests_by_line[line]
+
+    if req then
+        -- vscode's code says "a request that is paused in the response state",
+        -- which I'm assuming to be "finished"
+        if req.status ~= "finished" then
+            vim.notify("Can only fetch body for finished requests")
+            return
+        end
+
+        -- TODO there's probably a more reliable way to do this
+        if req.mime_type ~= "application/json" and not vim.startswith(req.mime_type, "text/") then
+            vim.notify(string.format("Unsupported mimeType: %s", req.mime_type))
+            return
+        end
+
+        local state = require("dap-js.network.state")
+
+        local session_id = state.last_seen_session_id
+        assert(session_id, "has session id")
+
+        local session = rec_get_session(require("dap").sessions(), session_id)
+        if not session then
+            return
+        end
+
+        local fmt = require("dap-view.util.fmt")
+
+        coroutine.wrap(function()
+            local err, result = session:request("networkCall", {
+                method = "getResponseBody",
+                params = { requestId = req.id },
+            })
+
+            if err then
+                vim.notify(string.format("Error fetching response body: %s", fmt.dap_error(err)))
+                return
+            end
+
+            if result == nil then
+                vim.notify("Body not available")
+                return
+            end
+
+            ---@cast result {body: string; base64Encoded: boolean}
+
+            local body = result.body
+
+            -- Why would this an option if it were not for a possible use case?
+            -- Can't put my finger on it
+            if result.base64Encoded then
+                body = vim.base64.decode(body)
+            end
+
+            local fname = string.format("dap-js://%d/%s/body", session.id, req.id)
+
+            local buf = uri.to_buf(uri.from_fname(fname))
+
+            api.nvim_create_autocmd("BufReadCmd", {
+                buf = buf,
+                callback = function(args)
+                    api.nvim_buf_set_lines(args.buf, 0, -1, true, body)
+                end,
+            })
+
+            -- maybe switchbuf? yada, yada, yada
+            api.nvim_open_tabpage(buf, true, {})
         end)()
     end
 end

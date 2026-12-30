@@ -8,7 +8,7 @@ return {
     },
     open_response_body = {
         fun = function()
-            -- TODO
+            require("dap-js.util").at_cursor(require("dap-js.network.actions").open_response_body)
         end,
         desc = "open response body",
     },
@@ -24,4 +24,5 @@ return {
         end,
         desc = "copy request URL",
     },
+    -- TODO toCurl
 }

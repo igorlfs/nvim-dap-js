@@ -85,6 +85,7 @@ M.setup_listeners = function()
             if req then
                 req.status = "received"
                 req.content.status = data.response.status
+                req.mime_type = data.response.mimeType
             end
         elseif payload.event == "loadingFinished" then
             if req then
