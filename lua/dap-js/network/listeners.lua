@@ -20,7 +20,8 @@ local quit_listener = function(session)
         end
     end
 
-    if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
+    -- Root sessions can't store requests
+    if state.buf and vim.api.nvim_buf_is_valid(state.buf) and session.parent then
         require("dap-js.network.render").render(session.id)
     end
 end
@@ -35,7 +36,8 @@ M.setup_listeners = function()
 
     -- TODO could probably namespace all listeners per view (this would be annoying to debug)
     dap.listeners.on_session[plugin_id .. "-network"] = function(_, new)
-        if new then
+        -- Root sessions can't store requests
+        if new and new.parent then
             state.last_seen_session_id = new.id
 
             if state.buf and vim.api.nvim_buf_is_valid(state.buf) then
