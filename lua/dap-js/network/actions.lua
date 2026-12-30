@@ -57,6 +57,7 @@ M.replay_request = function(line)
 
         local session = rec_get_session(require("dap").sessions(), session_id)
         if not session then
+            vim.notify("Session not found")
             return
         end
 
@@ -98,6 +99,7 @@ M.open_response_body = function(line)
 
         local session = rec_get_session(require("dap").sessions(), session_id)
         if not session then
+            vim.notify("Session not found")
             return
         end
 
