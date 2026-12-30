@@ -23,7 +23,9 @@ local init_listener = function(session)
                 vim.schedule(function()
                     for _, req in pairs(state.requests[s.id] or {}) do
                         if vim.tbl_contains({ "pending", "received" }, req.status) then
-                            api.nvim_buf_del_extmark(state.buf, ns, req.content.extmark_id)
+                            if req.content.extmark_id then
+                                api.nvim_buf_del_extmark(state.buf, ns, req.content.extmark_id)
+                            end
 
                             req.status = "unknown"
                         end
