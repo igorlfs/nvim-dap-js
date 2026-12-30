@@ -61,7 +61,7 @@ M.setup = function(config)
 
             local body = state.response_bodies[id]
             if body then
-                api.nvim_buf_set_lines(args.buf, 0, -1, true, body)
+                api.nvim_buf_set_lines(args.buf, 0, -1, true, body.body)
             end
         end,
     })

@@ -99,11 +99,18 @@ M.open_response_body = function(line)
             return
         end
 
+        local util = require("dap-js.network.util")
+
         local fname = string.format("dap-js://%d/%s/body", session_id, req.id)
 
         local id = string.format("%d+%s", session_id, req.id)
 
-        if state.response_bodies[id] then
+        local cached = state.response_bodies[id]
+        if cached then
+            if cached.binary then
+                vim.notify("Response contains binary data")
+                return
+            end
             local buf = uri.to_buf(uri.from_fname(fname))
 
             api.nvim_open_tabpage(buf, true, {})
@@ -117,7 +124,6 @@ M.open_response_body = function(line)
         end
 
         local fmt = require("dap-view.util.fmt")
-        local util = require("dap-js.network.util")
 
         coroutine.wrap(function()
             local err, result = session:request("networkCall", {
@@ -145,9 +151,11 @@ M.open_response_body = function(line)
                 body = vim.base64.decode(body)
             end
 
-            state.response_bodies[id] = body
+            local binary = not util.is_utf8(body)
 
-            if not util.is_utf8(body) then
+            state.response_bodies[id] = { body = body, binary = binary }
+
+            if binary then
                 vim.notify("Response contains binary data")
                 return
             end
