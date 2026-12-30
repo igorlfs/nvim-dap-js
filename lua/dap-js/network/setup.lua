@@ -48,7 +48,8 @@ M.setup = function(config)
     local throttler = new_throttler()
 
     local has_requests = function(session)
-        return session and not vim.tbl_isempty(state.requests[session.id] or {})
+        local id = session and session.id or state.last_seen_session_id
+        return id ~= nil and not vim.tbl_isempty(state.requests[id] or {})
     end
 
     require("dap-js.network.scroll").setup_autocmds()
