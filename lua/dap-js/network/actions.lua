@@ -96,20 +96,20 @@ M.open_response_body = function(line)
         local session_id = state.last_seen_session_id
         assert(session_id, "has session id")
 
-        local session = rec_get_session(require("dap").sessions(), session_id)
-        if not session then
-            vim.notify("Session not found")
-            return
-        end
+        local fname = string.format("dap-js://%d/%s/body", session_id, req.id)
 
-        local fname = string.format("dap-js://%d/%s/body", session.id, req.id)
-
-        local id = string.format("%d+%s", session.id, req.id)
+        local id = string.format("%d+%s", session_id, req.id)
 
         if state.response_bodies[id] then
             local buf = uri.to_buf(uri.from_fname(fname))
 
             api.nvim_open_tabpage(buf, true, {})
+            return
+        end
+
+        local session = rec_get_session(require("dap").sessions(), session_id)
+        if not session then
+            vim.notify("Session not found")
             return
         end
 
