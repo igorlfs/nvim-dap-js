@@ -162,6 +162,10 @@ M.render = function(session_id)
         end
     end
 
+    for k, mark in pairs(M.bump_timers(session_id)) do
+        marks[k] = mark
+    end
+
     M.render_extmarks(marks, session_id)
 end
 
