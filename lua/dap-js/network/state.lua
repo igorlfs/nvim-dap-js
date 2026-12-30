@@ -49,6 +49,7 @@
 ---@class dapjs.NetworkState : dapjs.ViewState
 ---@field requests table<integer,table<string,dapjs.Request>>
 ---@field requests_by_line dapjs.Request[]
+---@field child_sessions table<integer,true>
 ---@field dirty boolean
 ---@field last_seen_session_id? integer
 
@@ -58,4 +59,5 @@ return {
     requests_by_line = {},
     dirty = false,
     last_seen_session_id = nil,
+    child_sessions = {},
 }

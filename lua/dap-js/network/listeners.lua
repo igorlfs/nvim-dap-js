@@ -7,22 +7,25 @@ local init_listener = function(session)
             -- VSCode also enables this unconditionally
             session:request("enableNetworking", { mirrorEvents = require("dap-js.network").events })
         end)()
-    end
-end
 
----@param session dap.Session
-local quit_listener = function(session)
-    local state = require("dap-js.network.state")
+        local state = require("dap-js.network.state")
 
-    for _, req in pairs(state.requests[session.id] or {}) do
-        if vim.tbl_contains({ "pending", "received" }, req.status) then
-            req.status = "unknown"
+        state.child_sessions[session.id] = true
+
+        session.on_close[require("dap-js.globals").PLUGIN_ID] = function(s)
+            for _, req in pairs(state.requests[s.id] or {}) do
+                if vim.tbl_contains({ "pending", "received" }, req.status) then
+                    req.status = "unknown"
+                end
+            end
+
+            vim.schedule(function()
+                -- Root sessions can't store requests
+                if state.buf and vim.api.nvim_buf_is_valid(state.buf) and state.child_sessions[s.id] then
+                    require("dap-js.network.render").render(s.id)
+                end
+            end)
         end
-    end
-
-    -- Root sessions can't store requests
-    if state.buf and vim.api.nvim_buf_is_valid(state.buf) and session.parent then
-        require("dap-js.network.render").render(session.id)
     end
 end
 
@@ -102,9 +105,6 @@ M.setup_listeners = function()
             end
         end
     end
-
-    dap.listeners.before.event_terminated[plugin_id] = quit_listener
-    dap.listeners.before.disconnect[plugin_id] = quit_listener
 end
 
 return M
