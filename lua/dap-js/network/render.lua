@@ -117,7 +117,12 @@ M.render = function(session_id)
     local state = require("dap-js.network.state")
 
     session_id = session_id or state.last_seen_session_id
-    assert(session_id)
+    if session_id == nil then
+        -- The view is disabled until the new session sends its first event
+        -- This might happen when starting a new root session, which resets `last_seen_session_id`
+        require("dap-view").show_view(require("dap-view.setup").config.winbar.default_section)
+        return
+    end
     state.last_seen_session_id = session_id
 
     ---@type table<integer,dapjs.Canvas>
