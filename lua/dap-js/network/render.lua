@@ -85,7 +85,7 @@ local render_request = function(req)
         }
 
         -- We also don't need to worry about the "received" state here, because it'll be drawn by the timer
-        marks = finished and { virt_text = string.format("%.1fs", data.time) } or nil
+        marks = finished and { virt_text = string.format("%.1fs", req.timestamp) } or nil
     elseif req.status == "failed" then
         local icon = icons.error
 
