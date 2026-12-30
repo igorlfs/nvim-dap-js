@@ -24,23 +24,19 @@ local new_throttler = function()
         end
 
         local render = require("dap-js.network.render")
-        -- We always bump the timers, even if we won't render. This keeps the implementation "simpler"
-        -- An alternative and likely more perfomatic approach would be to store the last instant
-        -- where things were rendered and apply _that_ delta to the timestamps
-        -- I don't think there's a strong argument for worrying about that now
-        local marks = render.bump_timers(session_id)
 
         vim.schedule(function()
             if state.buf and api.nvim_buf_is_valid(state.buf) then
                 if state.dirty then
                     render.render(session_id)
                     state.dirty = false
+                else
+                    -- Must happen after rendering to avoid drawing an extmark for an out of bounds line
+                    -- Perhaps keeping this seperate of the "dirty" state is a bit misleading, but we get some
+                    -- perf by only having to draw the extmarks
+                    local marks = render.bump_timers(session_id)
+                    render.render_extmarks(marks, session_id)
                 end
-
-                -- Must happen after rendering to avoid drawing an extmark for an out of bounds line
-                -- Perhaps keeping this seperate of the "dirty" state is a bit misleading, but we get some
-                -- perf by only having to draw the extmarks
-                render.render_extmarks(marks, session_id)
             end
         end)
     end)
