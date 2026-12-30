@@ -2,30 +2,36 @@ local M = {}
 
 ---@param session dap.Session
 local init_listener = function(session)
-    if session.parent then
-        coroutine.wrap(function()
-            -- VSCode also enables this unconditionally
-            session:request("enableNetworking", { mirrorEvents = require("dap-js.network").events })
-        end)()
-
+    -- TODO guarding by adapter seems to be a nice idea
+    if vim.tbl_contains({ "pwa-node", "pwa-chrome" }, session.config.type) then
         local state = require("dap-js.network.state")
 
-        session.on_close[require("dap-js.globals").PLUGIN_ID] = function(s)
-            for _, req in pairs(state.requests[s.id] or {}) do
-                if vim.tbl_contains({ "pending", "received" }, req.status) then
-                    req.status = "unknown"
+        if not session.parent then
+            -- Forget the previously displayed session
+            state.last_seen_session_id = nil
+        else
+            coroutine.wrap(function()
+                -- VSCode also enables this unconditionally
+                session:request("enableNetworking", { mirrorEvents = require("dap-js.network").events })
+            end)()
+
+            session.on_close[require("dap-js.globals").PLUGIN_ID] = function(s)
+                for _, req in pairs(state.requests[s.id] or {}) do
+                    if vim.tbl_contains({ "pending", "received" }, req.status) then
+                        req.status = "unknown"
+                    end
                 end
+
+                vim.schedule(function()
+                    -- Only redraw if the closed session is the one being displayed
+                    -- `render` sets the displayed session, so rendering a background session would hijack the view
+                    local displayed = require("dap-js.network.util").view_session_id(require("dap").session())
+
+                    if state.buf and vim.api.nvim_buf_is_valid(state.buf) and displayed == s.id then
+                        require("dap-js.network.render").render(s.id)
+                    end
+                end)
             end
-
-            vim.schedule(function()
-                -- Only redraw if the closed session is the one being displayed
-                -- `render` sets the displayed session, so rendering a background session would hijack the view
-                local displayed = require("dap-js.network.util").view_session_id(require("dap").session())
-
-                if state.buf and vim.api.nvim_buf_is_valid(state.buf) and displayed == s.id then
-                    require("dap-js.network.render").render(s.id)
-                end
-            end)
         end
     end
 end
