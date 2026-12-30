@@ -17,12 +17,13 @@
 ---@field status "pending"
 ---@field content dapjs.PendingRequestContent
 
----@class dapjs.ReceivedRequestContent : dapjs.PendingRequestContent
+---@class dapjs.ReceivedResponseContent : dapjs.PendingRequestContent
 ---@field status integer
 
 ---@class dapjs.ReceivedRequest : dapjs.BaseRequest
 ---@field status "received"
----@field content dapjs.ReceivedRequestContent
+---@field mime_type string
+---@field content dapjs.ReceivedResponseContent
 
 ---@class dapjs.FinishedRequest : dapjs.ReceivedRequest
 ---@field status "finished"
