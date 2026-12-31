@@ -177,12 +177,6 @@ M.to_curl = function(line)
 
         local session_id = state.last_seen_session_id
 
-        local fname = string.format("dap-js://%d/%s/", session_id, req.id)
-
-        local id = string.format("%d+%s", session_id, req.id)
-
-        local buf = uri.to_buf(uri.from_fname(fname))
-
         ---@type dap.Session?
         local session
         if session_id then
@@ -190,7 +184,15 @@ M.to_curl = function(line)
         end
 
         coroutine.wrap(function()
-            state.curls[id] = require("dap-js.network.curl").to_curl(req, session)
+            local curl = require("dap-js.network.curl").to_curl(req, session)
+
+            local fname = string.format("dap-js://%d/%s/", session_id or 0, req.id)
+
+            local id = string.format("%d+%s", session_id or 0, req.id)
+
+            local buf = uri.to_buf(uri.from_fname(fname))
+
+            state.curls[id] = curl
 
             api.nvim_open_tabpage(buf, true, {})
         end)()
