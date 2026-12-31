@@ -17,6 +17,10 @@ local init_listener = function(session)
                 state.response_bodies[k] = nil
             end
 
+            for k, _ in pairs(state.curls) do
+                state.curls[k] = nil
+            end
+
             if state.reset then
                 -- Clear requests from previous sessions
                 for k, _ in pairs(state.requests) do
