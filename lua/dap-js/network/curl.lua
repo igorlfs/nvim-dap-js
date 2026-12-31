@@ -105,6 +105,8 @@ M.to_curl = function(req, session)
         end
 
         return table.concat(parts, "\n")
+    else
+        return table.concat(parts, "\n")
     end
 end
 
