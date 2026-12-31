@@ -183,11 +183,17 @@ M.to_curl = function(line)
 
         local buf = uri.to_buf(uri.from_fname(fname))
 
-        local content = require("dap-js.network.curl").to_curl(req)
+        ---@type dap.Session?
+        local session
+        if session_id then
+            session = rec_get_session(require("dap").sessions(), session_id)
+        end
 
-        state.curls[id] = content
+        coroutine.wrap(function()
+            state.curls[id] = require("dap-js.network.curl").to_curl(req, session)
 
-        api.nvim_open_tabpage(buf, true, {})
+            api.nvim_open_tabpage(buf, true, {})
+        end)()
     end
 end
 

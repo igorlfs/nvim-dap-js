@@ -152,7 +152,9 @@ M.setup_listeners = function()
                 req.failure = {
                     error_text = data.errorText,
                     blocked_reason = data.blockedReason,
-                    cors_error_status = data.corsErrorStatus,
+                    cors_error_status = data.corsErrorStatus and {
+                        cors_error = data.corsErrorStatus.corsError,
+                    } or nil,
                 }
             end
         end

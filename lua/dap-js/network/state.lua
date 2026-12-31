@@ -52,7 +52,7 @@
 ---@class dapjs.Failure
 ---@field error_text string
 ---@field blocked_reason? string
----@field cors_error_status? dapjs.CorsErrorStatus
+---@field cors_error_status? {cors_error: string}
 
 ---@class dapjs.LoadingFailedRequest : dapjs.ReceivedRequest
 ---@field state dapjs.FailedState
