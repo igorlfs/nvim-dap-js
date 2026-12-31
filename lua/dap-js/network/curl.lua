@@ -32,7 +32,7 @@ local to_curl_command = function(req)
         args[#args + 1] = data
     end
 
-    args[#args + 1] = req.request.url
+    args[#args + 1] = string.format("'%s'", req.request.url)
 
     return table.concat(args, " ")
 end
