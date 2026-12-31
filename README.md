@@ -51,12 +51,15 @@ require"dap".step_into({ askForTargets = true })
 
 - [x] Pretty-print minified sources
     - Call `:DapJSPrettySource` from a JS/TS file to open its prettified source
+- [x] Experimental Network View
+    - Implemented as a custom view for `nvim-dap-view`
+
+<img width="880" height="522" alt="network view" src="https://github.com/user-attachments/assets/cde13ff4-99bc-4cd7-93e6-79cce152807c" />
 
 ## TODO
 
-- [ ] **Debug Node.js processes in the terminal**
-- [ ] Experimental Network View
-- [ ] Profiling Support
+- [ ] **Profiling Support**
+- [ ] Debug Node.js processes in the terminal
 
 ## Config
 
@@ -85,10 +88,25 @@ local default_config = {
                 jump_to_target = "i",
             },
         },
+        network = {
+            label = "Network",
+            trigger = "M",
+            keymaps = {
+                clear = "x",
+                copy_url = "c",
+                replay = "r",
+                open_response_body = "o",
+                to_curl = "<CR>",
+            },
+        },
     },
     icons = {
-        enabled = "",
-        disabled = "",
+        enabled = " ",
+        disabled = " ",
+        pending = " ",
+        finished = " ",
+        unknown = " ",
+        error = " ",
     },
 }
 ```
@@ -98,8 +116,14 @@ Override the necessary fields using `vim.g.dap_js`:
 ```lua
 ---@type dapjs.Config
 vim.g.dap_js = {
+    views = {
+        network = {
+            -- Maybe you're into mnemonics
+            trigger = "N",
+        }
+    },
     icons = {
-        disabled = "😉️"
+        finished = " ",
     }
 }
 ```
@@ -116,13 +140,15 @@ require("dap-view").setup({
             "instrumentation",
             -- or
             "excluded-callers",
+            -- or
+            "network",
             -- ...
         },
     },
 })
 ```
 
-The instrumentation view only shows up when debugging with the chrome adapter. Similarly, the excluded callers view only shows up when there's at least a single exluded caller active.
+The instrumentation view only shows up when debugging with the chrome adapter. Similarly, the excluded callers view only shows up when there's at least a single excluded caller active. Likewise, the network view only shows up if there's traffic (at least a single request) for the current session.
 
 ## Sessions
 
