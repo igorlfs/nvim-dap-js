@@ -13,7 +13,24 @@ local to_curl_command = function(req)
         args[#args + 1] = string.format("-H '%s: %s'", k, v)
     end
 
-    -- TODO postDataEntries part
+    if not vim.tbl_isempty(req.request.post_data_entries or {}) then
+        local util = require("dap-js.network.util")
+
+        local mapped = vim.tbl_map(
+            ---@param value dapjs.PostDataEntry
+            function(value)
+                return value.bytes or ""
+            end,
+            req.request.post_data_entries
+        )
+        local parts = table.concat(mapped, "")
+        local bytes = vim.base64.decode(parts)
+
+        local binary = not util.is_utf8(bytes)
+
+        local data = binary and "--data-binary '<data>'" or string.format("-d '%s'", bytes)
+        args[#args + 1] = data
+    end
 
     args[#args + 1] = req.request.url
 

@@ -129,6 +129,7 @@ M.setup_listeners = function()
                     path = parsed.path,
                     -- It's not possible to extract the host for some URIs, e.g., `data:image`
                     host = parsed.host or request.url,
+                    post_data_entries = request.postDataEntries,
                 },
             }
         -- There's also "responseReceivedExtraInfo", but I don't think it adds anything?

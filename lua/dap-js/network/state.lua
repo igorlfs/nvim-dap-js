@@ -11,6 +11,7 @@
 ---@field host string
 ---@field url string
 ---@field headers dapjs.Headers
+---@field post_data_entries? dapjs.PostDataEntry[]
 
 ---@class dapjs.Response
 ---@field headers dapjs.Headers

@@ -10,10 +10,13 @@
 
 ---@alias dapjs.Method "GET"|"POST"|"PUT"|"PATCH"|"HEAD"|"DELETE"|"OPTIONS"
 
+---@alias dapjs.PostDataEntry {bytes?: string}
+
 ---@class dapjs.RequestData
 ---@field method dapjs.Method
 ---@field url string
 ---@field headers dapjs.Headers
+---@field postDataEntries? dapjs.PostDataEntry[]
 
 ---@class dapjs.RequestWillBeSentData : dapjs.NetworkEventData
 ---@field request dapjs.RequestData
