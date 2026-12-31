@@ -95,8 +95,13 @@ M.to_curl = function(req, session)
         if binary then
             parts[#parts + 1] = string.format("[binary data as base64]: %s", vim.base64.encode(body))
         else
-            local encoded = json.encode(json.decode(body), { indent = "  ", sort_keys = true })
-            parts[#parts + 1] = encoded
+            local ok, decoded = pcall(json.decode, body)
+            if ok then
+                local encoded = json.encode(decoded, { indent = "  ", sort_keys = true })
+                parts[#parts + 1] = encoded
+            else
+                parts[#parts + 1] = body
+            end
         end
 
         return table.concat(parts, "\n")
