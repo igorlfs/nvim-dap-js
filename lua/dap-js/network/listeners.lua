@@ -41,12 +41,12 @@ local init_listener = function(session)
                     local buf_is_valid = state.buf and api.nvim_buf_is_valid(state.buf)
 
                     for _, req in pairs(state.requests[s.id] or {}) do
-                        if vim.tbl_contains({ "pending", "received" }, req.status) then
-                            if buf_is_valid and req.content.extmark_id then
-                                api.nvim_buf_del_extmark(state.buf, ns, req.content.extmark_id)
+                        if vim.tbl_contains({ "pending", "received" }, req.state.status) then
+                            if buf_is_valid and req.state.extmark_id then
+                                api.nvim_buf_del_extmark(state.buf, ns, req.state.extmark_id)
                             end
 
-                            req.status = "unknown"
+                            req.state.status = "unknown"
                         end
                     end
 
@@ -110,18 +110,21 @@ M.setup_listeners = function()
             -- Redirects may fire a second `requestWillBeSent`
             -- Guard by reassigning to the original line
             -- Else we may have multiple requests assigned to the same line, which cause a bunch of errors
-            local line = req and req.line or vim.tbl_count(state.requests[session_id])
+            local line = req and req.state.line or vim.tbl_count(state.requests[session_id])
             local request = data.request
             local parsed = assert(vim.uri.parse(request.url))
 
             state.requests[session_id][req_id] = {
-                line = line,
-                status = "pending",
-                timestamp = data.timestamp,
-                started_at = vim.uv.hrtime(),
-                url = request.url,
                 id = req_id,
-                content = {
+                timestamp = data.timestamp,
+                state = {
+                    status = "pending",
+                    line = line,
+                    started_at = vim.uv.hrtime(),
+                },
+                request = {
+                    headers = request.headers,
+                    url = request.url,
                     method = request.method,
                     path = parsed.path,
                     -- It's not possible to extract the host for some URIs, e.g., `data:image`
@@ -131,19 +134,26 @@ M.setup_listeners = function()
         -- There's also "responseReceivedExtraInfo", but I don't think it adds anything?
         elseif payload.event == "responseReceived" then
             if req then
-                req.status = "received"
-                req.content.status = data.response.status
+                req.state.status = "received"
+                req.response = {
+                    headers = data.response.headers,
+                    status = data.response.status,
+                }
             end
         elseif payload.event == "loadingFinished" then
             if req then
-                req.status = "finished"
+                req.state.status = "finished"
                 req.timestamp = data.timestamp - req.timestamp
             end
         elseif payload.event == "loadingFailed" then
             if req then
-                req.status = "failed"
+                req.state.status = "failed"
                 req.timestamp = data.timestamp - req.timestamp
-                req.content.error_text = data.errorText
+                req.failure = {
+                    error_text = data.errorText,
+                    blocked_reason = data.blockedReason,
+                    cors_error_status = data.corsErrorStatus,
+                }
             end
         end
     end

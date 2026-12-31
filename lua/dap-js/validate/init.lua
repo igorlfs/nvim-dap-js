@@ -54,6 +54,7 @@ M.validate = function(config)
         copy_url = { view_keymaps.copy_url, { "string", "table" } },
         replay = { view_keymaps.replay, { "string", "table" } },
         open_response_body = { view_keymaps.open_response_body, { "string", "table" } },
+        to_curl = { view_keymaps.to_curl, { "string", "table" } },
     }, view_keymaps)
 end
 

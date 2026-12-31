@@ -1,49 +1,69 @@
----@alias dapjs.RequestStatus "pending"|"done"
+---@alias dapjs.Headers table<string,string>
 
----@class dapjs.BaseRequest
+---@class dapjs.RequestState
 ---@field line integer
----@field timestamp number
----@field url string
----@field id string
+---@field extmark_id? integer
 ---@field started_at number
 
----@class dapjs.PendingRequestContent
+---@class dapjs.BareRequest
 ---@field method dapjs.Method
 ---@field path string
 ---@field host string
----@field extmark_id? integer
+---@field url string
+---@field headers dapjs.Headers
 
----@class dapjs.PendingRequest : dapjs.BaseRequest
----@field status "pending"
----@field content dapjs.PendingRequestContent
-
----@class dapjs.ReceivedResponseContent : dapjs.PendingRequestContent
+---@class dapjs.Response
+---@field headers dapjs.Headers
 ---@field status integer
 
----@class dapjs.ReceivedRequest : dapjs.BaseRequest
----@field status "received"
----@field content dapjs.ReceivedResponseContent
+---@class dapjs.BaseRequest
+---@field id string
+---@field timestamp number Set at the start and the end to calculate the total time
+---@field request dapjs.BareRequest
 
----@class dapjs.FinishedRequest : dapjs.ReceivedRequest
+---@class dapjs.PendingRequestState : dapjs.RequestState
+---@field status "pending"
+
+---@class dapjs.PendingRequest : dapjs.BaseRequest
+---@field state dapjs.PendingRequestState
+
+---@class dapjs.ReceivedResponseState : dapjs.RequestState
+---@field status "received"
+
+---@class dapjs.ReceivedRequest : dapjs.BaseRequest
+---@field state dapjs.ReceivedResponseState
+---@field response dapjs.Response
+
+---@class dapjs.LoadingFinishedState : dapjs.ReceivedResponseState
 ---@field status "finished"
 
----@class dapjs.UnknownRequest : dapjs.BaseRequest
+---@class dapjs.LoadingFinishedRequest : dapjs.ReceivedRequest
+---@field state dapjs.LoadingFinishedState
+
+---@class dapjs.UnknownState : dapjs.RequestState
 ---@field status "unknown"
----@field content dapjs.PendingRequestContent
 
----@class dapjs.FailedRequestContent : dapjs.PendingRequestContent
----@field error_text string
+---@class dapjs.UnknownRequest : dapjs.BaseRequest
+---@field state dapjs.UnknownState
 
----@class dapjs.FailedRequest : dapjs.BaseRequest
+---@class dapjs.FailedState : dapjs.ReceivedResponseState
 ---@field status "failed"
----@field content dapjs.FailedRequestContent
+
+---@class dapjs.Failure
+---@field error_text string
+---@field blocked_reason? string
+---@field cors_error_status? dapjs.CorsErrorStatus
+
+---@class dapjs.LoadingFailedRequest : dapjs.ReceivedRequest
+---@field state dapjs.FailedState
+---@field failure dapjs.Failure
 
 ---@alias dapjs.Request
 --- | dapjs.PendingRequest
 --- | dapjs.ReceivedRequest
---- | dapjs.FinishedRequest
+--- | dapjs.LoadingFinishedRequest
 --- | dapjs.UnknownRequest
---- | dapjs.FailedRequest
+--- | dapjs.LoadingFailedRequest
 
 ---@class dapjs.NetworkState : dapjs.ViewState
 ---@field requests table<integer,table<string,dapjs.Request>>
@@ -51,6 +71,7 @@
 ---@field dirty boolean
 ---@field last_seen_session_id? integer
 ---@field response_bodies table<string,{body: string, binary: boolean}>
+---@field curls table<string,string>
 ---@field reset? boolean True when all sessions finish: a new session can then wipe all data that before it
 
 ---@type dapjs.NetworkState
@@ -60,4 +81,5 @@ return {
     dirty = false,
     last_seen_session_id = nil,
     response_bodies = {},
+    curls = {},
 }

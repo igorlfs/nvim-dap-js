@@ -40,7 +40,7 @@ M.copy_url = function(line)
     local req = require("dap-js.network.state").requests_by_line[line]
 
     if req then
-        vim.fn.setreg("+", req.url)
+        vim.fn.setreg("+", req.request.url)
 
         vim.notify("Copied URL to the clipboard")
     end
@@ -86,7 +86,7 @@ M.open_response_body = function(line)
 
     if req then
         -- vscode's code says "a request that is paused in the response state"
-        if req.status ~= "finished" then
+        if req.state.status ~= "finished" then
             vim.notify("Can only fetch body for finished requests")
             return
         end
@@ -165,6 +165,29 @@ M.open_response_body = function(line)
             -- maybe switchbuf? yada, yada, yada
             api.nvim_open_tabpage(buf, true, {})
         end)()
+    end
+end
+
+---@param line integer
+M.to_curl = function(line)
+    local req = require("dap-js.network.state").requests_by_line[line]
+
+    if req then
+        local state = require("dap-js.network.state")
+
+        local session_id = state.last_seen_session_id
+
+        local fname = string.format("dap-js://%d/%s/", session_id, req.id)
+
+        local id = string.format("%d+%s", session_id, req.id)
+
+        local buf = uri.to_buf(uri.from_fname(fname))
+
+        local content = require("dap-js.network.curl").to_curl(req)
+
+        state.curls[id] = content
+
+        api.nvim_open_tabpage(buf, true, {})
     end
 end
 

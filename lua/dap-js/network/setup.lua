@@ -50,18 +50,25 @@ M.setup = function(config)
     require("dap-js.network.listeners").setup_listeners()
 
     api.nvim_create_autocmd("BufReadCmd", {
-        pattern = "dap-js://*/body",
+        pattern = { "dap-js://*/body", "dap-js://*/" },
         callback = function(args)
             local buf = args.buf
 
             local fname = api.nvim_buf_get_name(buf)
-            local session_id, req_id = fname:match("^dap%-js://(%d+)/(.*)/body")
+            local session_id, req_id, buf_type = fname:match("^dap%-js://(%d+)/(.*)/(.*)")
 
             local id = string.format("%s+%s", session_id, req_id)
 
-            local body = state.response_bodies[id]
-            if body then
-                api.nvim_buf_set_lines(args.buf, 0, -1, true, body.body)
+            if buf_type == "body" then
+                local body = state.response_bodies[id]
+                if body then
+                    api.nvim_buf_set_lines(args.buf, 0, -1, true, body.body)
+                end
+            else
+                local curl = state.curls[id]
+                if curl then
+                    api.nvim_buf_set_lines(args.buf, 0, -1, true, curl)
+                end
             end
         end,
     })

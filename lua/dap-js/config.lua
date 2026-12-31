@@ -25,6 +25,7 @@ local M = {}
 ---@field copy_url dapjs.KeymapConfig
 ---@field replay dapjs.KeymapConfig
 ---@field open_response_body dapjs.KeymapConfig
+---@field to_curl dapjs.KeymapConfig
 
 ---@generic T : table<string,dapjs.KeymapConfig>
 ---@class dapjs.ViewConfig
@@ -88,6 +89,7 @@ local default_config = {
                 copy_url = "c",
                 replay = "r",
                 open_response_body = "o",
+                to_curl = "<CR>",
             },
         },
     },

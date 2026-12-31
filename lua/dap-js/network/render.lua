@@ -19,8 +19,8 @@ M.render_extmarks = function(marks, session_id)
     for k, mark in pairs(marks) do
         local req = state.requests[session_id][k]
 
-        req.content.extmark_id = api.nvim_buf_set_extmark(state.buf, ns, req.line, -1, {
-            id = req.content.extmark_id,
+        req.state.extmark_id = api.nvim_buf_set_extmark(state.buf, ns, req.state.line, -1, {
+            id = req.state.extmark_id,
             virt_text = { { mark.virt_text, "NvimDapViewVirtualTextUpdated" } },
             hl_mode = "combine",
         })
@@ -30,25 +30,30 @@ end
 ---@param req dapjs.Request
 ---@return [string[], [string, [integer,integer], [integer,integer]][][], dapjs.Marks]
 local render_request = function(req)
-    local line = req.line
     local icons = require("dap-js.config").config.icons
-    local data = req.content
+    local state = req.state
+    local line = state.line
+    local request = req.request
+
+    local method = request.method
+    local path = request.path
+    local host = request.host
 
     local content, highlights
 
     ---@type dapjs.Marks?
     local marks = nil
 
-    if req.status == "pending" or req.status == "unknown" then
-        local pending = req.status == "pending"
+    if state.status == "pending" or state.status == "unknown" then
+        local pending = state.status == "pending"
         local icon = pending and icons.pending or icons.unknown
 
-        content = string.format("%s %s %s %s", icon, data.method, data.path, data.host)
+        content = string.format("%s %s %s %s", icon, method, path, host)
 
         local hl_start = #icon + 1
-        local hl_end = hl_start + #data.method
+        local hl_end = hl_start + #method
 
-        local host_hl_start = hl_end + #data.path + 2
+        local host_hl_start = hl_end + #path + 2
 
         highlights = {
             { "NvimDapViewWatchPending", { line, 0 }, { line, #icon } },
@@ -57,12 +62,13 @@ local render_request = function(req)
         }
 
         -- "pending" marks are updated by the timer, we don't need to worry about them here
-    elseif req.status == "received" or req.status == "finished" then
-        local received = req.status == "received"
+    elseif state.status == "received" or state.status == "finished" then
+        local received = state.status == "received"
         local finished = not received
+        local response = req.response
 
         local icon = received and icons.pending or icons.finished
-        content = string.format("%s %d %s %s %s", icon, data.status, data.method, data.path, data.host)
+        content = string.format("%s %d %s %s %s", icon, response.status, method, path, host)
 
         local hl_start = 0
         local hl_end = #icon
@@ -71,9 +77,9 @@ local render_request = function(req)
         local stat_hl_end = stat_hl_start + 3
 
         local method_hl_start = stat_hl_end + 1
-        local method_hl_end = method_hl_start + #data.method
+        local method_hl_end = method_hl_start + #method
 
-        local host_hl_start = method_hl_end + #data.path + 2
+        local host_hl_start = method_hl_end + #path + 2
 
         local icon_hl = received and "NvimDapViewWatchPending" or "NvimDapViewExceptionFilterEnabled"
 
@@ -86,18 +92,19 @@ local render_request = function(req)
 
         -- We also don't need to worry about the "received" state here, because it'll be drawn by the timer
         marks = finished and { virt_text = string.format("%.1fs", req.timestamp) } or nil
-    elseif req.status == "failed" then
+    elseif state.status == "failed" then
         local icon = icons.error
+        local failure = req.failure
 
-        content = string.format("%s %s %s %s %s", icon, data.error_text, data.method, data.path, data.host)
+        content = string.format("%s %s %s %s %s", icon, failure.error_text, method, path, host)
 
         local hl_start = #icon + 1
-        local hl_end = hl_start + #data.error_text
+        local hl_end = hl_start + #failure.error_text
 
         local method_hl_start = hl_end + 1
-        local method_hl_end = method_hl_start + #data.method
+        local method_hl_end = method_hl_start + #method
 
-        local host_hl_start = method_hl_end + #data.path + 2
+        local host_hl_start = method_hl_end + #path + 2
 
         highlights = {
             { "NvimDapViewExceptionFilterDisabled", { line, 0 }, { line, #icon } },
@@ -136,10 +143,12 @@ M.render = function(session_id)
     end
 
     for k, req in pairs(state.requests[session_id] or {}) do
+        local line = req.state.line + 1
         local contents, highlights, mark = unpack(render_request(req))
-        canvas.contents[req.line + 1] = contents
-        canvas.highlights[req.line + 1] = highlights
-        state.requests_by_line[req.line + 1] = req
+
+        canvas.contents[line] = contents
+        canvas.highlights[line] = highlights
+        state.requests_by_line[line] = req
         if mark then
             marks[k] = mark
         end
@@ -177,8 +186,8 @@ M.bump_timers = function(session_id)
     local marks = {}
 
     for k, req in pairs(state.requests[session_id] or {}) do
-        if req.status == "pending" or req.status == "received" then
-            local elapsed = (vim.uv.hrtime() - req.started_at) / 1e9
+        if vim.tbl_contains({ "pending", "received" }, req.state.status) then
+            local elapsed = (vim.uv.hrtime() - req.state.started_at) / 1e9
             marks[k] = { virt_text = string.format("%.1fs", elapsed) }
         end
     end

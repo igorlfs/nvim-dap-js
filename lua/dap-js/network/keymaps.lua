@@ -24,5 +24,10 @@ return {
         end,
         desc = "copy request URL",
     },
-    -- TODO toCurl
+    to_curl = {
+        fun = function()
+            require("dap-js.util").at_cursor(require("dap-js.network.actions").to_curl)
+        end,
+        desc = "view request as cURL",
+    },
 }
