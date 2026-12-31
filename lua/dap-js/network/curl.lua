@@ -97,7 +97,7 @@ M.to_curl = function(req, session)
         else
             local ok, decoded = pcall(json.decode, body)
             if ok then
-                local encoded = json.encode(decoded, { indent = "  ", sort_keys = true })
+                local encoded = json.encode(decoded, { indent = "  " })
                 parts[#parts + 1] = encoded
             else
                 parts[#parts + 1] = body
