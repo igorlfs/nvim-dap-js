@@ -53,7 +53,7 @@ M.to_curl = function(req, session)
     parts[#parts + 1] = string.format("< HTTP %s", response.status)
 
     for k, v in pairs(response.headers) do
-        parts[#parts + 1] = string.format("< '%s: %s'", k, v)
+        parts[#parts + 1] = string.format("< %s: %s", k, v)
     end
 
     parts[#parts + 1] = "<"
